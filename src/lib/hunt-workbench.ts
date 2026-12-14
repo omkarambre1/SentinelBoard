@@ -211,6 +211,7 @@ export interface HuntReportInput {
   matches: Array<{ ruleId: string; eventId: string; reasons: string[] }>
   rules: Array<{ id: string; title: string }>
   sourceLabel: string
+  assessment?: { decision: string; rationale: string }
   generatedAt?: string
 }
 
@@ -219,6 +220,7 @@ export function buildHuntReport({
   matches,
   rules,
   sourceLabel,
+  assessment,
   generatedAt = new Date().toISOString(),
 }: HuntReportInput): string {
   const ordered = [...events].sort(
@@ -238,6 +240,14 @@ export function buildHuntReport({
     `Source: ${codeCell(sourceLabel)}`,
     `Generated: ${codeCell(generatedAt)}`,
     '',
+    ...(assessment ? [
+      '## Analyst assessment',
+      '',
+      `Decision: ${codeCell(assessment.decision || 'Undecided')}`,
+      '',
+      `Rationale: ${codeCell(assessment.rationale || 'No notes recorded')}`,
+      '',
+    ] : []),
     '## Scope',
     '',
     '| Measure | Value |',

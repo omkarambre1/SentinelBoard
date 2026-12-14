@@ -1,0 +1,113 @@
+[
+  {
+    "id": "CHG-2846",
+    "event_time": "2026-11-25T15:55:00Z",
+    "hostname": "FIN-12",
+    "is_sample": true,
+    "source": "manual",
+    "severity": "info",
+    "category": "policy",
+    "title": "Approved month-end export",
+    "description": "Finance approved Word to call MonthEnd.ps1 and ExportPdf.exe on FIN-12 from 16:00 to 16:30 UTC.",
+    "raw_data": {
+      "Change": "CHG-2846",
+      "Status": "Approved",
+      "Host": "FIN-12",
+      "Operator": "HQ\\r.sen",
+      "WindowUTC": "2026-11-25 16:00\u201316:30",
+      "Parent": "WINWORD.EXE",
+      "Script": "C:\\Program Files\\Finance\\MonthEnd.ps1",
+      "ExpectedChild": "ExportPdf.exe"
+    }
+  },
+  {
+    "id": "9241",
+    "event_time": "2026-11-25T16:02:20Z",
+    "hostname": "FIN-12",
+    "is_sample": true,
+    "source": "windows_event",
+    "severity": "info",
+    "category": "system",
+    "title": "WINWORD.EXE started",
+    "description": "Word opened the finance template during the approved window.",
+    "raw_data": {
+      "ProviderName": "Microsoft-Windows-Sysmon",
+      "EventID": 1,
+      "User": "HQ\\r.sen",
+      "Image": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+      "ProcessId": 3304,
+      "ProcessGuid": "{7cbab6c6-1ba3-4253-9a00-1170ab79da38}",
+      "CommandLine": "WINWORD.EXE \"C:\\Finance\\MonthEnd.docm\"",
+      "ParentImage": "C:\\Windows\\explorer.exe"
+    }
+  },
+  {
+    "id": "9242",
+    "event_time": "2026-11-25T16:02:23Z",
+    "hostname": "FIN-12",
+    "is_sample": true,
+    "source": "windows_event",
+    "severity": "info",
+    "category": "system",
+    "title": "powershell.exe started",
+    "description": "Word started the same shell as in the invoice case. This script path appears in change record CHG-2846.",
+    "raw_data": {
+      "ProviderName": "Microsoft-Windows-Sysmon",
+      "EventID": 1,
+      "User": "HQ\\r.sen",
+      "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "ProcessId": 4016,
+      "ProcessGuid": "{5673a101-90eb-47d8-aba3-bd385c13c0d1}",
+      "CommandLine": "powershell.exe -File \"C:\\Program Files\\Finance\\MonthEnd.ps1\"",
+      "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+      "ParentProcessId": 3304,
+      "ParentProcessGuid": "{7cbab6c6-1ba3-4253-9a00-1170ab79da38}"
+    }
+  },
+  {
+    "id": "9243",
+    "event_time": "2026-11-25T16:02:24Z",
+    "hostname": "FIN-12",
+    "is_sample": true,
+    "source": "windows_event",
+    "severity": "info",
+    "category": "system",
+    "title": "ExportPdf.exe started",
+    "description": "The helper name and path agree with the scheduled finance export. The file hash is unavailable.",
+    "raw_data": {
+      "ProviderName": "Microsoft-Windows-Sysmon",
+      "EventID": 1,
+      "User": "HQ\\r.sen",
+      "Image": "C:\\Program Files\\Finance\\ExportPdf.exe",
+      "ProcessId": 5080,
+      "ProcessGuid": "{6bbd64cf-1bae-4f81-b136-c8ab38bf98c3}",
+      "CommandLine": "ExportPdf.exe \"C:\\Finance\\MonthEnd.docm\"",
+      "ParentImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "ParentProcessId": 4016,
+      "ParentProcessGuid": "{5673a101-90eb-47d8-aba3-bd385c13c0d1}"
+    }
+  },
+  {
+    "id": "9244",
+    "event_time": "2026-11-25T16:02:25Z",
+    "hostname": "FIN-12",
+    "is_sample": true,
+    "source": "windows_event",
+    "severity": "info",
+    "category": "system",
+    "title": "splwow64.exe started",
+    "description": "Word started a print helper alongside the export. Its presence does not verify the exported contents.",
+    "raw_data": {
+      "ProviderName": "Microsoft-Windows-Sysmon",
+      "EventID": 1,
+      "User": "HQ\\r.sen",
+      "Image": "C:\\Windows\\splwow64.exe",
+      "ProcessId": 6900,
+      "ProcessGuid": "{8b12effd-9682-44f5-9888-809e5d4def88}",
+      "CommandLine": "splwow64.exe 8192",
+      "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+      "ParentProcessId": 3304,
+      "ParentProcessGuid": "{7cbab6c6-1ba3-4253-9a00-1170ab79da38}"
+    }
+  }
+]

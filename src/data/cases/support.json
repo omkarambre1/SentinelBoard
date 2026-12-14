@@ -1,0 +1,110 @@
+[
+  {
+    "id": "5112",
+    "event_time": "2026-12-01T11:48:20Z",
+    "hostname": "OPS-03",
+    "is_sample": true,
+    "source": "windows_event",
+    "severity": "info",
+    "category": "system",
+    "title": "Support.exe started",
+    "description": "The support tool started under a shared helpdesk account. The operator is unidentified.",
+    "raw_data": {
+      "ProviderName": "Microsoft-Windows-Sysmon",
+      "EventID": 1,
+      "User": "HQ\\helpdesk",
+      "Image": "C:\\Program Files\\IT Support\\Support.exe",
+      "ProcessId": 1784,
+      "ProcessGuid": "{c0995eba-94ab-491f-9732-53da5543a168}",
+      "CommandLine": "Support.exe",
+      "ParentImage": "C:\\Windows\\explorer.exe"
+    }
+  },
+  {
+    "id": "5113",
+    "event_time": "2026-12-01T11:48:31Z",
+    "hostname": "OPS-03",
+    "is_sample": true,
+    "source": "windows_event",
+    "severity": "info",
+    "category": "system",
+    "title": "cmd.exe started",
+    "description": "The support process opened a command shell. There is no session recording in these records.",
+    "raw_data": {
+      "ProviderName": "Microsoft-Windows-Sysmon",
+      "EventID": 1,
+      "User": "HQ\\helpdesk",
+      "Image": "C:\\Windows\\System32\\cmd.exe",
+      "ProcessId": 4024,
+      "ProcessGuid": "{9b307ce3-c209-4bd5-ac48-5bb8bd02620e}",
+      "CommandLine": "cmd.exe",
+      "ParentImage": "C:\\Program Files\\IT Support\\Support.exe",
+      "ParentProcessId": 1784,
+      "ParentProcessGuid": "{c0995eba-94ab-491f-9732-53da5543a168}"
+    }
+  },
+  {
+    "id": "5114",
+    "event_time": "2026-12-01T11:48:34Z",
+    "hostname": "OPS-03",
+    "is_sample": true,
+    "source": "windows_event",
+    "severity": "info",
+    "category": "system",
+    "title": "whoami.exe started",
+    "description": "A shell queried the account identity. This is consistent with support work and with unauthorized discovery.",
+    "raw_data": {
+      "ProviderName": "Microsoft-Windows-Sysmon",
+      "EventID": 1,
+      "User": "HQ\\helpdesk",
+      "Image": "C:\\Windows\\System32\\whoami.exe",
+      "ProcessId": 5536,
+      "ProcessGuid": "{ab579f09-5caa-4e79-86c4-8ec49a4344b8}",
+      "CommandLine": "whoami.exe",
+      "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+      "ParentProcessId": 4024,
+      "ParentProcessGuid": "{9b307ce3-c209-4bd5-ac48-5bb8bd02620e}"
+    }
+  },
+  {
+    "id": "5115",
+    "event_time": "2026-12-01T11:48:42Z",
+    "hostname": "OPS-03",
+    "is_sample": true,
+    "source": "windows_event",
+    "severity": "info",
+    "category": "system",
+    "title": "systeminfo.exe started",
+    "description": "The same shell started a system inventory utility. Process creation alone cannot show what the operator saw.",
+    "raw_data": {
+      "ProviderName": "Microsoft-Windows-Sysmon",
+      "EventID": 1,
+      "User": "HQ\\helpdesk",
+      "Image": "C:\\Windows\\System32\\systeminfo.exe",
+      "ProcessId": 6224,
+      "ProcessGuid": "{13455120-4ace-464c-8b31-4db3a206562f}",
+      "CommandLine": "systeminfo.exe",
+      "ParentImage": "C:\\Windows\\System32\\cmd.exe",
+      "ParentProcessId": 4024,
+      "ParentProcessGuid": "{9b307ce3-c209-4bd5-ac48-5bb8bd02620e}"
+    }
+  },
+  {
+    "id": "HD-712",
+    "event_time": "2026-12-01T11:49:00Z",
+    "hostname": "OPS-03",
+    "is_sample": true,
+    "source": "manual",
+    "severity": "info",
+    "category": "policy",
+    "title": "Support ticket still unassigned",
+    "description": "A user reported a printer issue before this session, but the ticket names no technician.",
+    "raw_data": {
+      "Ticket": "HD-712",
+      "CreatedUTC": "2026-12-01 11:39",
+      "Host": "OPS-03",
+      "Subject": "Printer offline",
+      "Assignee": null
+    }
+  }
+]

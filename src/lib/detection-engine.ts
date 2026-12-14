@@ -178,7 +178,7 @@ export function isWindowsProcessCreationEvent(event: Event): boolean {
   // An explicitly different log source must not be relabeled by coincidental EventIDs.
   if (product && product !== 'windows') return false
   if (category && category !== 'process_creation') return false
-  if (product === 'windows' && category === 'process_creation') return true
+  const declared = product === 'windows' && category === 'process_creation'
 
   const eventId = first(systems, ['EventID', 'eventID', 'event_id', 'eventId'])
   const provider = (
@@ -191,16 +191,21 @@ export function isWindowsProcessCreationEvent(event: Event): boolean {
   const channel = first(systems, ['Channel', 'channel'])?.toLowerCase()
   const sysmon = provider === 'microsoft-windows-sysmon' || channel === 'microsoft-windows-sysmon/operational'
   const security = provider === 'microsoft-windows-security-auditing' || channel === 'security'
-  if (eventId === '1') return sysmon
+  if (eventId === '1') {
+    if (provider && provider !== 'microsoft-windows-sysmon') return false
+    if (channel && channel !== 'microsoft-windows-sysmon/operational') return false
+    return sysmon || declared
+  }
   if (eventId === '4688') {
     // A generic Windows source is a fallback only when the actual provider and
     // channel are absent. Explicitly contradictory metadata must not be hidden
     // by the normalized source label or by one matching metadata field.
     if (provider && provider !== 'microsoft-windows-security-auditing') return false
     if (channel && channel !== 'security') return false
-    return security || (!provider && !channel && event.source === 'windows_event')
+    return security || (!provider && !channel && (event.source === 'windows_event' || declared))
   }
-  return false
+  // A normalized source cannot turn a known non-process record into a process.
+  return declared && !(eventId && (sysmon || security))
 }
 
 export function normalizeDetectionFields(event: Event): Partial<Record<DetectionField, string>> {

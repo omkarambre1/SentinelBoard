@@ -29,7 +29,7 @@ export function SettingsPage() {
     enabled: Boolean(user),
     queryFn: async () => {
       const { data, error: invokeError } = await supabase.functions.invoke('manage-ingest-token', { body: { action: 'list' } })
-      if (invokeError || !data || !Array.isArray(data.tokens)) throw new Error('Ingest tokens could not be loaded. Apply the latest database migration and deploy the token management function.')
+      if (invokeError || !data || !Array.isArray(data.tokens)) throw new Error('Ingest tokens could not be loaded. Retry or ask the workspace administrator to check the token service.')
       const now = Date.now()
       return (data.tokens as IngestToken[]).map((token) => ({ ...token, expired: Boolean(token.expires_at && Date.parse(token.expires_at) <= now) }))
     },
@@ -38,6 +38,7 @@ export function SettingsPage() {
 
   async function createToken() {
     const normalizedLabel = label.trim()
+    if (busy) return
     if (!normalizedLabel) { setError('Enter a name for this token.'); return }
     setBusy(true)
     setError('')
@@ -76,7 +77,7 @@ export function SettingsPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-4xl space-y-5 overflow-y-auto p-4" aria-labelledby="settings-title">
+    <div className="mx-auto w-full max-w-4xl space-y-5 overflow-y-auto p-4" aria-labelledby="settings-title">
       <header className="border-b border-border-panel pb-3">
         <p className="font-mono text-[10px] uppercase tracking-wide text-text-tertiary">Workspace configuration</p>
         <h1 className="mt-1 text-lg font-semibold" id="settings-title">Settings</h1>
@@ -110,8 +111,8 @@ export function SettingsPage() {
       <section className="rounded-md border border-border-panel bg-bg-surface p-4" aria-labelledby="external-ingest-title">
         <h2 className="text-sm font-semibold" id="external-ingest-title">Endpoint</h2>
         <code className="mt-2 block overflow-x-auto rounded bg-bg-primary p-3 font-mono text-xs text-text-secondary">POST {import.meta.env.VITE_SUPABASE_URL}/functions/v1/ingest-event</code>
-        <p className="mt-2 text-xs text-text-secondary">Send a JSON event, an array of up to 100 events, CEF, or RFC 5424 syslog with the Supabase public <code>apikey</code> and your <code>X-Ingest-Token</code>. Request limit: 1 MB. See the repository README for payload details.</p>
+        <p className="mt-2 text-xs text-text-secondary">Send a JSON event, an array of up to 100 events, CEF, or RFC 5424 syslog with the Supabase public <code>apikey</code> and your <code>X-Ingest-Token</code>. Requests are limited to 1 MB. <a className="text-accent-primary underline" href="https://github.com/omkarambre1/SentinelBoard/blob/main/docs/workspace.md#external-event-ingestion" rel="noreferrer" target="_blank">View payload details</a>.</p>
       </section>
-    </main>
+    </div>
   )
 }

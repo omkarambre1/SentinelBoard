@@ -61,6 +61,19 @@ describe('Windows process-creation source recognition', () => {
     ).toBeNull()
   })
 
+  it('rejects conflicting Sysmon metadata and a mislabeled network record', () => {
+    const logsource = { product: 'windows', category: 'process_creation' }
+    for (const raw of [
+      { ...process, Channel: 'Security' },
+      { ...process, Provider_Name: 'unrelated-provider', Channel: 'Microsoft-Windows-Sysmon/Operational' },
+      { ...process, Channel: 'Security', logsource },
+      { ...process, EventID: 3, logsource },
+    ]) {
+      expect(isWindowsProcessCreationEvent(event(raw))).toBe(false)
+      expect(evaluateDetections([event(raw)])).toEqual([])
+    }
+  })
+
   it('accepts declared normalized Windows process telemetry without inventing missing fields', () => {
     expect(
       isWindowsProcessCreationEvent(

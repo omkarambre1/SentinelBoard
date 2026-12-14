@@ -9,7 +9,6 @@ import {
   Search,
   Settings,
   ShieldAlert,
-  ShieldCheck,
   Target,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
@@ -48,14 +47,14 @@ export function Sidebar() {
   }
 
   return (
-    <aside className="relative z-10 w-14 shrink-0">
-      <div className="group/sidebar absolute inset-y-0 left-0 flex w-14 flex-col border-r border-border-panel bg-bg-surface hover:w-[200px] focus-within:w-[200px]">
+    <aside className="relative z-10 w-14 shrink-0 2xl:w-[200px]">
+      <div className="group/sidebar absolute inset-y-0 left-0 flex w-14 flex-col border-r border-border-panel bg-bg-surface hover:w-[200px] focus-within:w-[200px] 2xl:w-[200px]">
         <div
           className="flex h-14 shrink-0 items-center gap-3 overflow-hidden px-4 text-text-primary"
           title="SentinelBoard"
         >
-          <ShieldCheck aria-hidden="true" className="size-5 shrink-0 text-accent-primary" />
-          <span className="whitespace-nowrap text-sm font-semibold opacity-0 transition-opacity group-hover/sidebar:opacity-100 group-focus-within/sidebar:opacity-100">
+          <img src="/favicon.svg" alt="" className="size-6 shrink-0" />
+          <span className="whitespace-nowrap text-sm font-semibold opacity-0 transition-opacity group-hover/sidebar:opacity-100 group-focus-within/sidebar:opacity-100 2xl:opacity-100">
             SentinelBoard
           </span>
         </div>
@@ -67,7 +66,7 @@ export function Sidebar() {
           {primaryLinks.map(({ to, label, icon: Icon }) => (
             <NavLink key={to} to={to} className={({ isActive }) => navItemClass(isActive)} title={label}>
               <Icon aria-hidden="true" className="size-5 shrink-0" />
-              <span className="whitespace-nowrap opacity-0 transition-opacity group-hover/sidebar:opacity-100 group-focus-within/sidebar:opacity-100">
+              <span className="whitespace-nowrap opacity-0 transition-opacity group-hover/sidebar:opacity-100 group-focus-within/sidebar:opacity-100 2xl:opacity-100">
                 {label}
               </span>
             </NavLink>
@@ -75,7 +74,7 @@ export function Sidebar() {
           <div className="my-2 h-px bg-border-panel" />
           <NavLink to="/settings" className={({ isActive }) => navItemClass(isActive)} title="Settings">
             <Settings aria-hidden="true" className="size-5 shrink-0" />
-            <span className="whitespace-nowrap opacity-0 transition-opacity group-hover/sidebar:opacity-100 group-focus-within/sidebar:opacity-100">
+            <span className="whitespace-nowrap opacity-0 transition-opacity group-hover/sidebar:opacity-100 group-focus-within/sidebar:opacity-100 2xl:opacity-100">
               Settings
             </span>
           </NavLink>
@@ -94,7 +93,7 @@ export function Sidebar() {
             type="button"
           >
             <LogOut aria-hidden="true" className="size-5 shrink-0" />
-            <span className="whitespace-nowrap opacity-0 transition-opacity group-hover/sidebar:opacity-100 group-focus-within/sidebar:opacity-100">
+            <span className="whitespace-nowrap opacity-0 transition-opacity group-hover/sidebar:opacity-100 group-focus-within/sidebar:opacity-100 2xl:opacity-100">
               Sign Out
             </span>
           </button>

@@ -1,14 +1,16 @@
 # Detection Lab
 
-Open **Detection Lab** in the sidebar, or visit [/detections](https://sentinelboard-six.vercel.app/detections) after signing in.
+[Start with the invoice](https://sentinelboard-six.vercel.app/demo/invoice/lab) without signing in. Use **Load local file** to try your own records or **Restore case file** to bring back the bundled file. Rule edits remain in effect until reset or until you leave the lab.
 
-The lab connects three analyst tasks: inspect the evidence, test a detection hypothesis, and export a reproducible starting point for review. It does not launch commands, change events, tag techniques automatically, or run response actions.
+For a private workspace, sign in and open [Detection Lab](https://sentinelboard-six.vercel.app/detections) in the sidebar.
+
+Use the lab to inspect evidence, test a detection hypothesis and export a draft for review. It does not launch commands, change events, tag techniques automatically, or run response actions.
 
 ## Investigate
 
 1. Start with the latest 500 workspace events, or choose **Load local file**. Local files are held in memory in the current tab and are not uploaded to Supabase.
 2. Select a host or IP in the evidence map. A line means both entities were recorded in the same event. It does not prove a network connection, attack path, identity, or causality.
-3. Use **Timeline replay** to step through events in timestamp order. Replay advances one event per step; it does not reproduce real incident timing.
+3. Use **Timeline replay** to step through events in timestamp order. Replay advances one event per step regardless of the original time interval.
 4. Search observations or enable **Matches only**. Select an event to see its raw fields and the exact conditions each rule matched.
 5. Choose **Export investigation**. The Markdown brief contains only events in the current filtered and replayed view, with identifiers, timestamps, provenance, and match reasons.
 
@@ -16,7 +18,7 @@ Workspace analysis is an explicitly refreshed snapshot. Refresh to pick up new t
 
 ## Test a hypothesis
 
-The six original starter rules cover:
+The six starter rules cover these observations.
 
 | Observation | ATT&CK hypothesis | Important context |
 | --- | --- | --- |
@@ -27,13 +29,13 @@ The six original starter rules cover:
 | Certutil URL cache activity | T1105 | Process creation alone does not establish a transfer. |
 | Vssadmin shadow-copy deletion request | T1490 | A command line does not establish success or malicious intent. |
 
-Rules require Windows process creation telemetry: Sysmon Event ID 1, Security Event ID 4688, or a record explicitly declaring `logsource.product: windows` and `logsource.category: process_creation`. Supported field layouts include common Sysmon, Windows EventData, and Wazuh `data.win` payloads. A title mentioning PowerShell is insufficient. Contradictory provider/channel metadata is rejected.
+Rules require Windows process creation telemetry from Sysmon Event ID 1, Security Event ID 4688, or a record explicitly declaring `logsource.product: windows` and `logsource.category: process_creation`. Supported field layouts include common Sysmon, Windows EventData, and Wazuh `data.win` payloads. A title mentioning PowerShell is insufficient. Contradictory provider/channel metadata is rejected.
 
-**Eligible telemetry** counts events recognized as Windows process creation; individual rules also require their condition fields. Missing fields do not match. A zero-match result is not a clean bill of health.
+**Eligible telemetry** counts events recognized as Windows process creation. Individual rules also require their condition fields. Missing fields do not match. A zero-match result is not a clean bill of health.
 
 ## Tune and export
 
-Open **Rule studio** to choose a hypothesis and edit field/operator/value conditions. Conditions are combined with AND and compared case-insensitively. The supported operators are literal `equals`, `contains`, and `endswith`; `*` and `?` in input are literal characters, not wildcards.
+Open **Rule studio** to choose a hypothesis and edit field/operator/value conditions. Conditions are combined with AND and compared case-insensitively. The supported operators are literal `equals`, `contains`, and `endswith`. Characters like `*` and `?` in input are literal characters, not wildcards.
 
 Changing the logic creates a custom draft with a new UUID, neutral title/description, informational severity, and no inherited ATT&CK tags. Give it a descriptive title and explain its intent. **Reset rule** restores the bundled version.
 
@@ -45,18 +47,16 @@ Rules and local files reset on reload. Download the rule and investigation brief
 
 ## Local file contract
 
-Accepted containers: a JSON array, a single event, an object with an `events` array, or JSONL. Limits: **2 MB and 500 events**. Use SentinelBoard event objects with a nonempty `title` (at most 200 characters) and a valid ISO 8601 `event_time` including a timezone. Vendor logs must be wrapped or normalized into this envelope.
+Choose a JSON array, a single event, an object with an `events` array, or JSONL. The limits are **2 MB and 500 events**. Use SentinelBoard event objects with a nonempty `title` (at most 200 characters) and a valid ISO 8601 `event_time` including a timezone. Vendor logs must be wrapped or normalized into this envelope.
 
 Optional fields include `source`, `severity`, `category`, `hostname`, `source_ip`, `dest_ip`, `raw_data`, `id`, `external_id`, and `is_sample`. Supported sources and categories are the same as the event importer. Missing source/severity default to `manual`/`info`. Explicit invalid fields reject the file rather than silently discarding evidence. The original raw payload and explicit sample marker are preserved.
 
-Local IDs identify rows within a file; they are not cryptographic integrity hashes. Original identifiers are retained when supplied. No bundled telemetry is inserted into a workspace by this feature.
+Local IDs identify rows within a file. They provide no cryptographic integrity check. Original identifiers are retained when supplied. No bundled telemetry is inserted into a workspace by this feature.
 
-## How to explain the implementation
+## Implementation details
 
-- **Evidence map:** build a graph from co-occurring normalized host/IP fields; retain the supporting event IDs on every node and edge.
-- **Detection engine:** normalize known raw field paths, establish log-source eligibility, then evaluate all rule conditions. Match reasons include the observed field values.
-- **Replay:** apply a timestamp-ordered prefix of the snapshot. Entity selections stay anchored to the full snapshot, so rewinding cannot silently widen a filter.
-- **Export:** apply the same visible event scope and attach supporting detection reasons. Rules are derived from the same condition objects used by the evaluator.
-- **Security boundary:** existing authenticated reads and RLS protect workspace access. Files are parsed locally, evidence is rendered as text, and no privileged key or new backend endpoint is involved.
-
-This is a bounded investigation and rule-authoring tool. It is not a replacement for a SIEM, an automated incident verdict, or proof that all ATT&CK behavior is covered.
+- The **evidence map** joins hostnames and IPs that appear in one event. Nodes and edges retain the supporting event IDs.
+- **Detection** checks the log source and normalized fields against all conditions in a rule. Match reasons retain the observed values.
+- **Replay** limits the snapshot by time. Entity selections stay tied to the full snapshot so rewinding cannot silently widen a filter.
+- **Export** uses the visible events and their match reasons. The evaluator and Sigma generator read the same rule objects.
+- **Workspace access** requires a session. Local files are parsed in memory and evidence is rendered as text.

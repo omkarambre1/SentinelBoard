@@ -25,7 +25,7 @@ function findings(enrichment: IOCEnrichment) {
   if (enrichment.provider === 'abuseipdb') {
     return [
       ['Confidence score', summary.confidence_score],
-      ['Total reports', summary.total_reports],
+      ['Reports (90 days)', summary.total_reports],
       ['Country', summary.country_code],
       ['Tor exit node', summary.is_tor === true ? 'Yes' : summary.is_tor === false ? 'No' : undefined],
       ['Public IP', summary.is_public === true ? 'Yes' : summary.is_public === false ? 'No' : undefined],

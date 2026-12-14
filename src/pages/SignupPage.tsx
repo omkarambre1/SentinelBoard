@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { ShieldCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -55,14 +54,13 @@ export function SignupPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-bg-primary px-4 py-10 text-text-primary">
       <section
-        className="w-full max-w-sm border border-border-default bg-bg-secondary p-6"
+        className="w-full max-w-sm rounded-lg border border-border-default bg-bg-secondary p-6 sm:p-8"
         aria-labelledby="signup-title"
       >
         <div className="mb-6 flex items-center gap-3">
-          <ShieldCheck aria-hidden="true" className="size-6 text-accent-primary" />
+          <img src="/favicon.svg" alt="" className="size-7" />
           <span className="font-semibold">SentinelBoard</span>
         </div>
-        <p className="mb-2 text-sm text-text-secondary">Security investigations</p>
         <h1 ref={confirmationRef} tabIndex={-1} id="signup-title" className="text-xl font-semibold">
           {message ? 'Check your email' : 'Create account'}
         </h1>
@@ -145,6 +143,11 @@ export function SignupPage() {
             </Link>
           </p>
         )}
+        <div className="mt-5 border-t border-border-default pt-4 text-center text-sm">
+          <Link to="/demo" className="inline-flex min-h-9 items-center text-accent-primary hover:underline">
+            Explore a case without signing in →
+          </Link>
+        </div>
       </section>
     </main>
   )

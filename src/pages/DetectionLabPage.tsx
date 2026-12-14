@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { skipToken, useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -14,13 +14,12 @@ import {
   Search,
   X,
 } from 'lucide-react'
+import { downloadFile } from '@/lib/download'
 import { toast } from 'sonner'
-import { useAuth } from '@/contexts/AuthContext'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { SeverityBadge } from '@/components/ioc/SeverityBadge'
 import { EvidenceGraph } from '@/components/events/EvidenceGraph'
-import { supabase } from '@/lib/supabase'
 import { buildEvidenceGraph, buildHuntReport, parseHuntFile } from '@/lib/hunt-workbench'
 import {
   DETECTION_RULES,
@@ -61,19 +60,10 @@ function customDraft(rule: DetectionRule, index: number): DetectionRule {
     techniqueId: '',
     tactic: '',
     level: 'info',
-    falsepositives: ['Review legitimate administrative activity that satisfies these edited conditions.'],
+    falsepositives: [
+      'Review legitimate administrative activity that satisfies these edited conditions.',
+    ],
   }
-}
-
-function downloadFile(contents: string, filename: string, type: string) {
-  const url = URL.createObjectURL(new Blob([contents], { type }))
-  const anchor = document.createElement('a')
-  anchor.href = url
-  anchor.download = filename
-  document.body.appendChild(anchor)
-  anchor.click()
-  anchor.remove()
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
 
 function time(value: string) {
@@ -81,35 +71,38 @@ function time(value: string) {
   return Number.isFinite(date.getTime()) ? date.toISOString().slice(11, 19) : 'Unknown'
 }
 
-export function DetectionLabPage() {
-  const { user } = useAuth()
+type EvidenceFile = { name: string; events: SecurityEvent[] }
+type LabProps =
+  | { training: EvidenceFile & { focus: string }; account?: never }
+  | { account: { id: string; load: () => Promise<SecurityEvent[]> }; training?: never }
+
+export function DetectionLabPage({ account, training }: LabProps) {
   const fileInput = useRef<HTMLInputElement>(null)
-  const [localFile, setLocalFile] = useState<{ name: string; events: SecurityEvent[] } | null>(null)
+  const [localFile, setLocalFile] = useState<EvidenceFile | null>(training ?? null)
   const [fileError, setFileError] = useState('')
   const [readingFile, setReadingFile] = useState(false)
   const [rules, setRules] = useState(initialRules)
-  const [ruleIndex, setRuleIndex] = useState(0)
+  const [ruleIndex, setRuleIndex] = useState(() => {
+    if (!training) return 0
+    const focus = training.events.filter((event) => event.id === training.focus)
+    const first = evaluateDetections(focus)[0]
+    return Math.max(
+      0,
+      DETECTION_RULES.findIndex((rule) => rule.id === first?.ruleId),
+    )
+  })
   const [query, setQuery] = useState('')
   const [selectedNode, setSelectedNode] = useState<string | null>(null)
-  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [selectedId, setSelectedId] = useState<string | null>(training?.focus ?? null)
   const [matchedOnly, setMatchedOnly] = useState(false)
   const [panel, setPanel] = useState<'evidence' | 'rule'>('evidence')
   const [replayIndex, setReplayIndex] = useState<number | null>(null)
   const [playing, setPlaying] = useState(false)
   const [showSigma, setShowSigma] = useState(false)
   const workspace = useQuery({
-    queryKey: ['hunt-events', user?.id],
-    enabled: Boolean(user) && !localFile,
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from('events')
-        .select('*')
-        .eq('user_id', user!.id)
-        .order('event_time', { ascending: false })
-        .limit(500)
-      if (error) throw error
-      return (data ?? []) as SecurityEvent[]
-    },
+    queryKey: ['hunt-events', account?.id],
+    enabled: Boolean(account) && !localFile,
+    queryFn: account?.load ?? skipToken,
     // Freeze a snapshot during a replay. Refresh is an explicit action.
     refetchOnWindowFocus: false,
     refetchOnReconnect: false,
@@ -149,12 +142,17 @@ export function DetectionLabPage() {
   const selectedMatches = matches.filter((match) => match.eventId === selectedEvent?.id)
   const selectedRule = rules[ruleIndex]
   const eligibleCount = events.filter(isWindowsProcessCreationEvent).length
-  const sourceLabel = localFile ? `Local file: ${localFile.name}` : 'Workspace snapshot · latest 500 events'
+  const isCase = training !== undefined && localFile === training
+  const sourceLabel = localFile
+    ? `${isCase ? 'Synthetic case' : 'Local file'}: ${localFile.name}`
+    : 'Workspace snapshot · latest 500 events'
   const isLoading = !localFile && workspace.isPending
   const isError = !localFile && workspace.isError
   const invalidRule =
     !selectedRule.title.trim() || selectedRule.conditions.some((condition) => !condition.value.trim())
-  const sigma = invalidRule ? '# Enter a non-empty value for every condition.' : generateSigma(selectedRule)
+  const sigma = invalidRule
+    ? '# Enter a non-empty value for every condition.'
+    : generateSigma(selectedRule)
 
   useEffect(() => {
     if (!playing) return
@@ -244,6 +242,14 @@ export function DetectionLabPage() {
               </h1>
               <p className="mt-1 text-sm text-text-secondary">
                 Inspect events and test detection rules.
+                {account && (
+                  <>
+                    {' '}
+                    <Link className="text-accent-primary hover:underline" to="/demo">
+                      Try a practice case
+                    </Link>
+                  </>
+                )}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -276,23 +282,26 @@ export function DetectionLabPage() {
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-text-secondary">
             <span className="font-medium text-text-primary">
-              {localFile ? 'Local analysis' : 'Workspace snapshot'}
+              {isCase ? 'Synthetic case' : localFile ? 'Local analysis' : 'Workspace snapshot'}
             </span>
             <span className="min-w-0 break-all">
               {localFile?.name ?? 'Latest 500 events · read only'}
             </span>
-            {localFile ? (
+            {localFile && !isCase && (
               <button
                 className="inline-flex min-h-8 items-center text-accent-primary hover:underline"
                 onClick={() => {
-                  setLocalFile(null)
+                  setLocalFile(training ?? null)
+                  setFileError('')
                   resetView()
+                  setSelectedId(training?.focus ?? null)
                 }}
                 type="button"
               >
-                Return to workspace
+                {training ? 'Restore case file' : 'Return to workspace'}
               </button>
-            ) : (
+            )}
+            {!localFile && (
               <button
                 className="inline-flex min-h-8 items-center gap-1.5 text-accent-primary hover:underline disabled:opacity-50"
                 disabled={workspace.isFetching}
@@ -307,7 +316,9 @@ export function DetectionLabPage() {
               </button>
             )}
             {localFile && (
-              <span className="text-text-secondary">Not uploaded · resets on reload</span>
+              <span className="text-text-secondary">
+                {isCase ? 'Edits reset when you leave the lab' : 'Not uploaded · resets on reload'}
+              </span>
             )}
           </div>
         </div>
@@ -315,18 +326,12 @@ export function DetectionLabPage() {
 
       <div className="mx-auto max-w-[1648px] space-y-4 px-3 py-4 sm:px-6">
         {fileError && (
-          <div
-            role="alert"
-            className="border-l-2 border-severity-critical bg-bg-secondary p-3 text-sm"
-          >
+          <div role="alert" className="border-l-2 border-severity-critical bg-bg-secondary p-3 text-sm">
             {fileError}
           </div>
         )}
         {isError && (
-          <div
-            role="alert"
-            className="border-l-2 border-severity-critical bg-bg-secondary p-3 text-sm"
-          >
+          <div role="alert" className="border-l-2 border-severity-critical bg-bg-secondary p-3 text-sm">
             {workspace.data
               ? 'Refresh failed. Showing the previous snapshot.'
               : 'Workspace events could not be loaded.'}{' '}
@@ -478,12 +483,7 @@ export function DetectionLabPage() {
               </p>
             </section>
 
-            <section
-              id="event-evidence"
-              tabIndex={-1}
-              className="min-w-0"
-              aria-label="Event evidence"
-            >
+            <section id="event-evidence" tabIndex={-1} className="min-w-0" aria-label="Event evidence">
               <div className="flex flex-wrap items-center gap-2 border-b border-border-panel pb-3">
                 <div className="relative min-w-36 flex-1">
                   <Search
@@ -510,8 +510,7 @@ export function DetectionLabPage() {
               {activeNode && (
                 <div className="flex items-center justify-between gap-2 border-b border-border-panel bg-bg-tertiary px-3 py-2 text-xs">
                   <span className="min-w-0 break-all">
-                    Entity:{' '}
-                    <span className="font-mono text-accent-primary">{activeNode.value}</span>
+                    Entity: <span className="font-mono text-accent-primary">{activeNode.value}</span>
                   </span>
                   <button
                     type="button"
@@ -558,7 +557,7 @@ export function DetectionLabPage() {
                         <span className="block break-words text-sm font-medium">{event.title}</span>
                         <span className="mt-1 block break-words font-mono text-xs text-text-secondary">
                           {event.hostname ?? event.source_ip ?? event.source}
-                          {event.is_sample ? ' · fictional telemetry' : ''}
+                          {event.is_sample && !isCase ? ' · fictional telemetry' : ''}
                         </span>
                       </span>
                       {matchIds.has(event.id) && (
@@ -637,10 +636,8 @@ export function DetectionLabPage() {
                       <p className="mt-2 break-all font-mono text-xs text-text-secondary">
                         {new Date(selectedEvent.event_time).toISOString()}
                       </p>
-                      {selectedEvent.is_sample && (
-                        <p className="mt-2 text-xs text-status-pending">
-                          Fictional telemetry · source marked as sample
-                        </p>
+                      {selectedEvent.is_sample && !isCase && (
+                        <p className="mt-2 text-xs text-status-pending">Source marked as synthetic</p>
                       )}
                     </div>
                     {selectedEvent.description && (
@@ -710,9 +707,7 @@ export function DetectionLabPage() {
                           .map(([field, value]) => (
                             <div key={field}>
                               <dt className="text-xs text-text-secondary">{field}</dt>
-                              <dd className="mt-1 break-all font-mono text-xs leading-5">
-                                {value}
-                              </dd>
+                              <dd className="mt-1 break-all font-mono text-xs leading-5">{value}</dd>
                             </div>
                           ))}
                       </dl>
@@ -760,16 +755,11 @@ export function DetectionLabPage() {
                       </option>
                     ))}
                   </select>
-                  <p className="text-sm leading-6 text-text-secondary">
-                    {selectedRule.description}
-                  </p>
+                  <p className="text-sm leading-6 text-text-secondary">{selectedRule.description}</p>
                 </div>
                 {selectedRule.custom && (
                   <div className="space-y-2 border-y border-border-panel py-3">
-                    <label
-                      className="block text-xs text-text-secondary"
-                      htmlFor="custom-rule-title"
-                    >
+                    <label className="block text-xs text-text-secondary" htmlFor="custom-rule-title">
                       Custom rule title
                     </label>
                     <Input
@@ -805,15 +795,13 @@ export function DetectionLabPage() {
                       }
                     />
                     <p className="text-xs leading-5 text-text-secondary">
-                      Custom draft: inherited ATT&CK tags were removed. Classify the edited logic
-                      after review.
+                      Custom draft: inherited ATT&CK tags were removed. Classify the edited logic after
+                      review.
                     </p>
                   </div>
                 )}
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs text-text-secondary">
-                    Experimental · Windows process
-                  </span>
+                  <span className="text-xs text-text-secondary">Experimental · Windows process</span>
                   <span className="font-mono text-xs text-severity-high">
                     {matches.filter((match) => match.ruleId === selectedRule.id).length}{' '}
                     {matches.filter((match) => match.ruleId === selectedRule.id).length === 1
@@ -982,8 +970,8 @@ export function DetectionLabPage() {
                     Export Sigma draft
                   </Button>
                   <p className="text-xs leading-5 text-text-secondary">
-                    Draft rules require analyst review, SIEM field mapping and backend validation.
-                    Edits live in this tab and reset on reload.
+                    Draft rules require analyst review, SIEM field mapping and backend validation. Edits
+                    live in this tab and reset on reload.
                   </p>
                 </div>
               </div>
@@ -996,10 +984,9 @@ export function DetectionLabPage() {
           </summary>
           <div className="mt-3 space-y-3 leading-5">
             <p>
-              Local files stay in memory in this tab: JSON arrays, an object with an events array, a
-              single event, or JSONL; up to 500 events and 2 MB. Use the SentinelBoard event format
-              with a title and a timezone-qualified event_time. Nothing is written to your
-              workspace.
+              Choose a JSON array, an object with an events array, a single event, or JSONL. Local files
+              stay in this tab and are limited to 500 events and 2 MB. Use the SentinelBoard event format
+              with a title and a timezone-qualified event_time. Nothing is written to your workspace.
             </p>
             <pre className="overflow-x-auto bg-bg-surface p-3 font-mono text-xs leading-5">
               {
@@ -1007,16 +994,16 @@ export function DetectionLabPage() {
               }
             </pre>
             <p>
-              The starter rules support Sysmon Event ID 1, Windows Security 4688 and explicit
-              Windows process_creation records, including Wazuh Windows event data. Missing
-              telemetry cannot establish that a threat is absent. Rule matches are investigation
-              leads, not confirmed incidents. ATT&CK tags describe the rule hypothesis and are not
-              automatically written to events.
+              The starter rules support Sysmon Event ID 1, Windows Security 4688 and explicit Windows
+              process_creation records, including Wazuh Windows event data. Missing telemetry cannot
+              establish that a threat is absent. Rule matches are investigation leads, not confirmed
+              incidents. ATT&CK tags describe the rule hypothesis and are not automatically written to
+              events.
             </p>
             <p>
-              Workspace analysis is a snapshot of the latest 500 events. Replay and filters narrow
-              the investigation export. Graphs show up to six hosts and six IPs by event count; the
-              evidence list still includes every loaded event. All timestamps are shown in UTC.
+              Workspace analysis is a snapshot of the latest 500 events. Replay and filters narrow the
+              investigation export. Graphs show up to six hosts and six IPs by event count; the evidence
+              list still includes every loaded event. All timestamps are shown in UTC.
             </p>
             <a
               className="inline-flex min-h-6 items-center text-accent-primary hover:underline"

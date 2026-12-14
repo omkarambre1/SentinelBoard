@@ -149,6 +149,14 @@ export function DashboardPage() {
         </span>
       </Link>
 
+      {data && data.recentEvents.length === 0 && (
+        <p className="pt-4 text-sm text-text-secondary">
+          No telemetry yet?{' '}
+          <Link to="/demo" className="text-accent-primary hover:underline">Investigate a practice case</Link>
+          {' '}without adding events to your workspace.
+        </p>
+      )}
+
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[3fr_2fr]">
         {dashboard.isPending ? (
           <>

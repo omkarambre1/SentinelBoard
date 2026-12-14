@@ -1,0 +1,117 @@
+[
+  {
+    "id": "8102",
+    "event_time": "2026-11-18T09:14:02Z",
+    "hostname": "FIN-07",
+    "is_sample": true,
+    "source": "windows_event",
+    "severity": "info",
+    "category": "system",
+    "title": "WINWORD.EXE started",
+    "description": "Word opened a macro-enabled invoice in Downloads. The path alone cannot establish who sent it.",
+    "raw_data": {
+      "ProviderName": "Microsoft-Windows-Sysmon",
+      "EventID": 1,
+      "User": "HQ\\n.rao",
+      "Image": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+      "ProcessId": 4520,
+      "ProcessGuid": "{0115737e-a143-4927-bf79-f5e53bc69af0}",
+      "CommandLine": "WINWORD.EXE \"C:\\Users\\n.rao\\Downloads\\Invoice-Nov.docm\"",
+      "ParentImage": "C:\\Windows\\explorer.exe"
+    }
+  },
+  {
+    "id": "8103",
+    "event_time": "2026-11-18T09:14:04Z",
+    "hostname": "FIN-07",
+    "is_sample": true,
+    "source": "windows_event",
+    "severity": "info",
+    "category": "system",
+    "title": "splwow64.exe started",
+    "description": "This print helper is a second child of Word. It sits outside the PowerShell branch.",
+    "raw_data": {
+      "ProviderName": "Microsoft-Windows-Sysmon",
+      "EventID": 1,
+      "User": "HQ\\n.rao",
+      "Image": "C:\\Windows\\splwow64.exe",
+      "ProcessId": 3556,
+      "ProcessGuid": "{cba58080-4a53-49ce-8746-5a95c188067d}",
+      "CommandLine": "splwow64.exe 8192",
+      "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+      "ParentProcessId": 4520,
+      "ParentProcessGuid": "{0115737e-a143-4927-bf79-f5e53bc69af0}"
+    }
+  },
+  {
+    "id": "8104",
+    "event_time": "2026-11-18T09:14:11Z",
+    "hostname": "FIN-07",
+    "is_sample": true,
+    "source": "windows_event",
+    "severity": "info",
+    "category": "system",
+    "title": "powershell.exe started",
+    "description": "Word started PowerShell with a script in a user-writable folder. The script contents are missing.",
+    "raw_data": {
+      "ProviderName": "Microsoft-Windows-Sysmon",
+      "EventID": 1,
+      "User": "HQ\\n.rao",
+      "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "ProcessId": 6124,
+      "ProcessGuid": "{2e26e2b1-02df-4a0b-bcae-fdb8616291fc}",
+      "CommandLine": "powershell.exe -File \"C:\\Users\\n.rao\\AppData\\Local\\Temp\\check.ps1\"",
+      "ParentImage": "C:\\Program Files\\Microsoft Office\\root\\Office16\\WINWORD.EXE",
+      "ParentProcessId": 4520,
+      "ParentProcessGuid": "{0115737e-a143-4927-bf79-f5e53bc69af0}"
+    }
+  },
+  {
+    "id": "8105",
+    "event_time": "2026-11-18T09:14:12Z",
+    "hostname": "FIN-07",
+    "is_sample": true,
+    "source": "windows_event",
+    "severity": "info",
+    "category": "system",
+    "title": "whoami.exe started",
+    "description": "The child process queried the current identity. Administrative scripts can do this too.",
+    "raw_data": {
+      "ProviderName": "Microsoft-Windows-Sysmon",
+      "EventID": 1,
+      "User": "HQ\\n.rao",
+      "Image": "C:\\Windows\\System32\\whoami.exe",
+      "ProcessId": 6848,
+      "ProcessGuid": "{7cc39fae-221e-4110-ac20-043ea5599b60}",
+      "CommandLine": "whoami.exe",
+      "ParentImage": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "ParentProcessId": 6124,
+      "ParentProcessGuid": "{2e26e2b1-02df-4a0b-bcae-fdb8616291fc}"
+    }
+  },
+  {
+    "id": "8106",
+    "event_time": "2026-11-18T09:14:19Z",
+    "hostname": "FIN-07",
+    "is_sample": true,
+    "source": "windows_event",
+    "severity": "info",
+    "category": "network",
+    "title": "Outbound connection",
+    "description": "The process GUID ties this connection to PowerShell. The record contains no payload or byte count.",
+    "source_ip": "10.4.7.23",
+    "dest_ip": "192.0.2.44",
+    "raw_data": {
+      "ProviderName": "Microsoft-Windows-Sysmon",
+      "EventID": 3,
+      "User": "HQ\\n.rao",
+      "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+      "ProcessGuid": "{2e26e2b1-02df-4a0b-bcae-fdb8616291fc}",
+      "ProcessId": 6124,
+      "Initiated": true,
+      "DestinationIp": "192.0.2.44",
+      "DestinationPort": 443,
+      "Protocol": "tcp"
+    }
+  }
+]
