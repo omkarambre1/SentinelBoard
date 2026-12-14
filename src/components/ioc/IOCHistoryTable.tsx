@@ -72,9 +72,9 @@ export function IOCHistoryTable({ selectedId, onSelect, onStartIOC }: IOCHistory
                 type="button"
               >
                 <span className="flex w-full min-w-0 items-center gap-2">
-                  <span className="rounded border border-border-default px-1.5 py-0.5 font-mono text-[10px] text-text-secondary">{typeLabel[ioc.type]}</span>
-                  {ioc.severity ? <SeverityBadge severity={ioc.severity} /> : <span className="text-[10px] text-text-tertiary">Review pending</span>}
-                  <span className="ml-auto shrink-0 font-mono text-[10px] text-text-tertiary">{formatRelativeTime(ioc.created_at)}</span>
+                  <span className="rounded border border-border-default px-1.5 py-0.5 font-mono text-xs text-text-secondary">{typeLabel[ioc.type]}</span>
+                  {ioc.severity ? <SeverityBadge severity={ioc.severity} /> : <span className="text-xs text-text-tertiary">Review pending</span>}
+                  <span className="ml-auto shrink-0 font-mono text-xs text-text-tertiary">{formatRelativeTime(ioc.created_at)}</span>
                 </span>
                 <span className="block w-full truncate font-mono text-xs text-text-primary">{ioc.value}</span>
               </button>

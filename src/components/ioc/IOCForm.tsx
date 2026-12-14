@@ -94,7 +94,7 @@ export function IOCForm({ onEnriched }: IOCFormProps) {
       }}
       value={type}
     >
-      <SelectTrigger aria-label="IOC type" className="h-8 w-28 shrink-0 bg-bg-input">
+      <SelectTrigger aria-label="IOC type" className="h-10 w-24 sm:w-28 shrink-0 bg-bg-input">
         <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -116,9 +116,9 @@ export function IOCForm({ onEnriched }: IOCFormProps) {
           setValue(nextValue)
           resetValidation()
         }}
-        placeholder="Enter IOC value and press Enter..."
+        placeholder="IOC value…"
         showSearchIcon={false}
-        trailingSlot={<Button disabled={submitting} size="sm" type="submit">{submitting ? 'Checking…' : 'Enrich'}</Button>}
+        trailingSlot={<Button className="min-h-10" disabled={submitting} size="sm" type="submit">{submitting ? 'Checking…' : 'Enrich'}</Button>}
         value={value}
       />
       {(error || warning || message) && (

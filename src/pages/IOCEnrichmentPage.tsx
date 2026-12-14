@@ -63,9 +63,11 @@ export function IOCEnrichmentPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div className="workspace-panes flex min-h-0 flex-1 flex-col overflow-hidden">
       <IOCForm onEnriched={handleEnriched} />
       <SplitPane
+        listLabel="IOC history"
+        onBack={() => { setSelectedIOC(null); setActionError(''); setResultMeta(null) }}
         leftWidth={350}
         leftContent={<IOCHistoryTable onSelect={(ioc) => { setSelectedIOC(ioc); setResultMeta(null) }} onStartIOC={focusIOCInput} selectedId={selectedIOC?.id} />}
         rightContent={selectedIOC ? (

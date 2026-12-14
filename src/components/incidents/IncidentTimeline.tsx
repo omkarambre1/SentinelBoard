@@ -39,7 +39,7 @@ export function IncidentTimeline({ entries, loading, error, onRetry }: IncidentT
           <li className="relative border-l border-border-default pb-5 pl-4 last:border-transparent last:pb-0" key={entry.id}>
             <span aria-hidden="true" className="absolute -left-1 top-1 size-2 rounded-full bg-accent-primary" />
             <p className="text-sm text-text-primary">{describe ? describe(details) : `Recorded activity: ${entry.action.replaceAll('_', ' ')}`}</p>
-            <time className="mt-1 block font-mono text-[10px] text-text-tertiary" dateTime={entry.created_at} title={new Date(entry.created_at).toLocaleString()}>{formatRelativeTime(entry.created_at)}</time>
+            <time className="mt-1 block font-mono text-xs text-text-tertiary" dateTime={entry.created_at} title={new Date(entry.created_at).toLocaleString()}>{formatRelativeTime(entry.created_at)}</time>
           </li>
         )
       })}

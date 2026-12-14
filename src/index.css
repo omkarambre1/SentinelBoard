@@ -15,40 +15,41 @@
   -moz-osx-font-smoothing: grayscale;
 
   /* Background layers (warm blue undertone). */
-  --bg-primary: #13151a;
-  --bg-secondary: #1a1d24;
-  --bg-tertiary: #22262e;
-  --bg-input: #1e2128;
-  --bg-surface: #16181f;
+  --bg-primary: #111419;
+  --bg-secondary: #191e26;
+  --bg-tertiary: #222a35;
+  --bg-input: #1c222c;
+  --bg-surface: #151a21;
 
   /* Functional borders. */
-  --border-default: #2e3240;
-  --border-subtle: #242830;
-  --border-focus: #4f8fff;
-  --border-panel: #2a2e38;
+  --border-default: #384250;
+  --border-subtle: #262e39;
+  --border-focus: #78afff;
+  --border-panel: #303946;
 
   /* Text. */
-  --text-primary: #e2e4e9;
+  --text-primary: #e9edf4;
   --text-secondary: #aab5c6;
   --text-tertiary: #949dad;
 
   /* Severity. */
-  --severity-critical: #ef4444;
-  --severity-high: #f97316;
-  --severity-medium: #eab308;
-  --severity-low: #3b82f6;
-  --severity-info: #6b7280;
+  --severity-critical: #ff8189;
+  --severity-high: #ffa561;
+  --severity-medium: #ebc262;
+  --severity-low: #86b8ff;
+  --severity-info: #a8b4c7;
 
   /* Status. */
   --status-success: #22c55e;
   --status-pending: #a78bfa;
 
   /* Interactive. */
+  --selection: #1d324e;
   --accent-primary: #81afff;
   --accent-hover: #99bfff;
 
   /* Command bar. */
-  --command-bar-bg: #1e2128;
+  --command-bar-bg: #1c222c;
   --command-bar-border: #3b4252;
 
   /* shadcn semantic tokens mapped to the SentinelBoard palette. */
@@ -67,7 +68,7 @@
   --accent: var(--bg-tertiary);
   --accent-foreground: var(--text-primary);
   --destructive: var(--severity-critical);
-  --destructive-foreground: var(--text-primary);
+  --destructive-foreground: var(--bg-primary);
   --border: var(--border-default);
   --input: var(--border-default);
   --ring: var(--border-focus);
@@ -167,7 +168,7 @@
 }
 
 /* Keep keyboard focus legible on custom controls as well as Radix components. */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+:where(a, button, input, select, textarea, summary, [tabindex]):not([data-slot="input"], [data-slot="button"]):focus-visible {
   outline: 2px solid var(--border-focus);
   outline-offset: 2px;
 }
@@ -180,4 +181,112 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+:where(button:not(:disabled), summary, select:not(:disabled)) {
+  cursor: pointer;
+}
+
+:where(h1, h2, h3) { text-wrap: balance; }
+:where(p) { text-wrap: pretty; }
+:where(time, kbd, dd) { font-variant-numeric: tabular-nums; }
+
+.workspace-main { container: workspace / inline-size; }
+.workspace-nav { width: 13rem; }
+
+.nav-item {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: .75rem;
+  padding-inline: .75rem;
+  font-size: .875rem;
+  font-weight: 500;
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+}
+
+.nav-item:hover {
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+}
+
+.nav-item[aria-current='page'] {
+  color: var(--accent-hover);
+  background: var(--selection);
+}
+
+.workspace-drawer[open] {
+  display: flex;
+  flex-direction: column;
+  width: min(18rem, 92vw);
+  max-width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  margin: 0;
+  border-right: 1px solid var(--border-panel);
+}
+
+.workspace-drawer::backdrop { background: rgb(6 10 18 / 68%); }
+
+@media (48rem <= width < 75rem) {
+  .workspace-nav { width: 4rem; }
+  .workspace-nav .nav-copy { @apply sr-only; }
+  .workspace-nav .nav-item { justify-content: center; padding: 0; }
+}
+
+.workspace-split {
+  display: grid;
+  flex: 1;
+  min-height: 0;
+  grid-template-columns: min(var(--list-width), 42%) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.workspace-split > aside { border-right: 1px solid var(--border-panel); }
+.split-back { display: none; }
+
+@container workspace (width < 50rem) {
+  .workspace-split { grid-template-columns: minmax(0, 1fr); }
+  .workspace-split > aside { border-right: none; }
+  .workspace-split[data-detail='true'] > aside,
+  .workspace-split[data-detail='false'] > section,
+  .detail-search:has(.workspace-split[data-detail='false']) > form,
+  .list-search:has(.workspace-split[data-detail='true']) > :is(nav, .event-filters, form) {
+    display: none;
+  }
+
+  .split-back:focus-visible { outline-offset: -2px; }
+  .split-back {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    width: 100%;
+    background: var(--bg-surface);
+    border-bottom: 1px solid var(--border-panel);
+    min-height: 2.75rem;
+    padding-inline: 1rem;
+    font-size: .875rem;
+    font-weight: 500;
+    color: var(--accent-primary);
+  }
+}
+
+.scan-findings { container: findings / inline-size; }
+.scan-findings td { white-space: normal; overflow-wrap: anywhere; }
+.port-label { display: none; }
+
+@container findings (width < 43rem) {
+  .scan-findings :is(table, tbody) { display: block; }
+  .scan-findings thead { @apply sr-only; }
+  .scan-findings tbody tr {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    padding-block: .5rem;
+  }
+  .scan-findings td:nth-child(n + 3) { grid-column: 1 / -1; min-width: 0; }
+  .port-label { display: inline; color: var(--text-secondary); }
 }

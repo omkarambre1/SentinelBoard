@@ -52,7 +52,7 @@ export function IncidentPlaybook({ incidentId, entries, onChanged }: IncidentPla
     <section aria-labelledby="incident-playbook-title" className="space-y-3 rounded-md border border-border-panel bg-bg-surface p-3">
       <header className="flex items-center gap-2">
         <ClipboardCheck aria-hidden="true" className="size-4 text-accent-primary" />
-        <div><h3 className="text-xs font-semibold" id="incident-playbook-title">Response playbook</h3><p className="text-[10px] text-text-tertiary">Analyst-guided checklist aligned to NIST SP 800-61 Rev. 3.</p></div>
+        <div><h3 className="text-xs font-semibold" id="incident-playbook-title">Response playbook</h3><p className="text-xs text-text-tertiary">Analyst-guided checklist aligned to NIST SP 800-61 Rev. 3.</p></div>
       </header>
       <label className="block space-y-1 text-xs font-medium" htmlFor="incident-playbook-select">
         Playbook
@@ -67,11 +67,11 @@ export function IncidentPlaybook({ incidentId, entries, onChanged }: IncidentPla
           {activePlaybook.steps.map((step) => <li className="rounded border border-border-subtle p-2" key={step.id}>
             <label className="flex cursor-pointer items-start gap-2 text-xs">
               <input checked={completionOverrides[`${activePlaybook.id}:${step.id}`] ?? progress.completed[step.id] ?? false} className="mt-0.5 size-4 accent-[var(--accent-primary)]" disabled={busy} onChange={(event) => void toggleStep(step.id, event.target.checked)} type="checkbox" />
-              <span><span className="mb-0.5 block font-mono text-[9px] uppercase tracking-wide text-text-tertiary">{step.function}</span>{step.title}</span>
+              <span><span className="mb-0.5 block font-mono text-xs uppercase tracking-wide text-text-tertiary">{step.function}</span>{step.title}</span>
             </label>
           </li>)}
         </ol>
-        <p className="text-[10px] text-text-tertiary">Checklist entries are recorded in the incident timeline. Adapt them to your organization; no containment or recovery action is executed automatically.</p>
+        <p className="text-xs text-text-tertiary">Checklist entries are recorded in the incident timeline. Adapt them to your organization; no containment or recovery action is executed automatically.</p>
       </>}
       {error && <p className="border-l-4 border-severity-critical bg-bg-secondary p-2 text-xs" role="alert">{error}</p>}
     </section>

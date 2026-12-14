@@ -61,12 +61,12 @@ export function ProviderCard({ enrichment }: { enrichment: IOCEnrichment }) {
 
   return (
     <section className="rounded-md border border-border-default bg-bg-secondary" aria-label={`${providerNames[enrichment.provider]} result`}>
-      <header className="flex items-center justify-between border-b border-border-subtle px-3 py-2">
+      <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle px-3 py-2">
         <div className="flex items-center gap-2">
           <StatusIcon status={enrichment.status} />
           <h3 className="text-sm font-semibold">{providerNames[enrichment.provider]}</h3>
         </div>
-        <span className="font-mono text-[10px] uppercase tracking-wide text-text-secondary">{enrichment.status.replace('_', ' ')}</span>
+        <span className="text-xs capitalize text-text-secondary">{enrichment.status.replace('_', ' ')}</span>
       </header>
       <div className="space-y-3 p-3">
         {message && (
@@ -77,9 +77,9 @@ export function ProviderCard({ enrichment }: { enrichment: IOCEnrichment }) {
         {fields.length > 0 && (
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-3">
             {fields.map(([label, value]) => (
-              <div key={label} className="min-w-0">
-                <dt className="text-[10px] uppercase tracking-wide text-text-tertiary">{label}</dt>
-                <dd className="break-words font-mono text-xs text-text-primary">{String(value)}</dd>
+              <div key={label} className={label === 'Tags' ? 'col-span-full' : 'min-w-0'}>
+                <dt className="text-xs text-text-secondary">{label}</dt>
+                <dd className="mt-1 wrap-anywhere font-mono text-sm text-text-primary">{String(value)}</dd>
               </div>
             ))}
           </dl>
@@ -87,7 +87,7 @@ export function ProviderCard({ enrichment }: { enrichment: IOCEnrichment }) {
         {enrichment.raw_response !== null && (
           <details className="border-t border-border-subtle pt-2">
             <summary className="cursor-pointer text-xs text-text-secondary hover:text-text-primary">Raw provider response</summary>
-            <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded-md bg-bg-primary p-2 font-mono text-[10px] text-text-secondary">{JSON.stringify(enrichment.raw_response, null, 2)}</pre>
+            <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap break-all rounded-md bg-bg-primary p-2 font-mono text-xs text-text-secondary">{JSON.stringify(enrichment.raw_response, null, 2)}</pre>
           </details>
         )}
       </div>

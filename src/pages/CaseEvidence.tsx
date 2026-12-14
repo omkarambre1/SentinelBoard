@@ -30,6 +30,12 @@ function clock(event: Event) {
   return event.event_time.slice(11, 19)
 }
 
+function elapsed(first: Event, event: Event) {
+  const seconds = (Date.parse(event.event_time) - Date.parse(first.event_time)) / 1000
+  const minutes = Math.floor(seconds / 60)
+  return minutes ? `+${minutes}m ${seconds % 60}s` : `+${seconds}s`
+}
+
 function processName(event: Event) {
   return filename(field(event, 'Image'))
 }
@@ -104,11 +110,24 @@ function ProcessTree({ evidence, selected, select }: Selection) {
 }
 
 function Timeline({ evidence, selected, select }: Selection) {
+  const [relative, setRelative] = useState(false)
   return (
     <section id="case-timeline" aria-label="Event timeline" className="case-timeline">
       <div className="case-section-title">
         <h2>Event timeline</h2>
-        <span>{evidence.events.length} events · UTC</span>
+        <div role="group" aria-label="Timeline time format" className="case-time">
+          <button type="button" aria-pressed={!relative} onClick={() => setRelative(false)}>
+            UTC
+          </button>
+          <button
+            type="button"
+            aria-pressed={relative}
+            onClick={() => setRelative(true)}
+            title="Time since the first event"
+          >
+            Elapsed
+          </button>
+        </div>
       </div>
       <ol>
         {evidence.events.map((event) => {
@@ -121,7 +140,9 @@ function Timeline({ evidence, selected, select }: Selection) {
                 aria-pressed={event.id === selected.id}
                 onClick={() => select(event)}
               >
-                <time dateTime={event.event_time}>{clock(event)}</time>
+                <time dateTime={event.event_time} title={clock(event) + ' UTC'}>
+                  {relative ? elapsed(evidence.events[0], event) : clock(event)}
+                </time>
                 <Icon size={16} aria-hidden />
                 <span>{event.title}</span>
                 {matched && (
@@ -185,10 +206,19 @@ function RuleEvidence({ evidence, selected }: Pick<Selection, 'evidence' | 'sele
   })
 }
 
-function Inspector({ selected, evidence }: Pick<Selection, 'evidence' | 'selected'>) {
+function Inspector({ selected, evidence, select }: Selection) {
   const [raw, setRaw] = useState(false)
   const fields = normalizeDetectionFields(selected)
   const id = field(selected, 'EventID')
+  const guid = field(selected, 'ProcessGuid')
+  const related =
+    guid &&
+    evidence.events.find(
+      (other) =>
+        other.id !== selected.id &&
+        other.hostname === selected.hostname &&
+        field(other, 'ProcessGuid') === guid,
+    )
   return (
     <section className="case-inspector" aria-label="Event details" id="event-details" tabIndex={-1}>
       <div className="case-section-title">
@@ -235,6 +265,15 @@ function Inspector({ selected, evidence }: Pick<Selection, 'evidence' | 'selecte
                 </>
               )}
             </dl>
+            {related && (
+              <button className="case-linked" type="button" onClick={() => select(related)}>
+                <span>Same process · PID {field(related, 'ProcessId')}</span>
+                <span>
+                  {related.dest_ip ? 'Network event' : 'Process start'} at {clock(related)}{' '}
+                  <ChevronRight size={15} />
+                </span>
+              </button>
+            )}
             <RuleEvidence selected={selected} evidence={evidence} />
           </>
         )}
@@ -275,7 +314,7 @@ export function CaseEvidence({
       <span role="status" className="sr-only">
         {selected.title} selected at {clock(selected)} UTC
       </span>
-      <Inspector selected={selected} evidence={evidence} />
+      <Inspector {...selection} />
     </div>
   )
 }

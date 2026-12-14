@@ -31,10 +31,10 @@ export function TechniqueSearch({ onSelect, disabled = false }: TechniqueSearchP
         {suggestions.map((technique) => (
           <li key={technique.id} role="option" aria-selected="false">
             <button className="flex w-full items-start gap-2 border-b border-border-subtle px-2 py-2 text-left hover:bg-bg-tertiary" onClick={() => onSelect(technique)} type="button">
-              <span className="shrink-0 font-mono text-[10px] text-accent-primary">{technique.id}</span>
+              <span className="shrink-0 font-mono text-xs text-accent-primary">{technique.id}</span>
               <span className="min-w-0">
                 <span className="block truncate text-xs text-text-primary">{technique.name}</span>
-                <span className="block text-[10px] text-text-tertiary">{technique.tactic.replaceAll('-', ' ')}</span>
+                <span className="block text-xs text-text-tertiary">{technique.tactic.replaceAll('-', ' ')}</span>
               </span>
             </button>
           </li>

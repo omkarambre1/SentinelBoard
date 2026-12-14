@@ -78,14 +78,17 @@ export function ScanResultsPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div className="workspace-panes detail-search flex min-h-0 flex-1 flex-col overflow-hidden">
       <CommandBar
         ariaLabel="Search scan findings"
         onSubmit={setSearch}
         onValueChange={setSearch}
-        placeholder="Search findings by host, title, or CVE..."
+        placeholder="Search scan findings…"
       />
       <SplitPane
+        listLabel="Scan uploads"
+        onBack={() => { setSelectedId(undefined) }}
+        showDetails={Boolean(selectedId)}
         leftWidth={350}
         leftContent={(
           <section aria-labelledby="scan-uploads-title">
@@ -113,13 +116,13 @@ export function ScanResultsPage() {
                     <button aria-current={upload.id === selectedUpload?.id ? 'true' : undefined} className={`flex w-full flex-col gap-1 border-b border-border-subtle px-3 py-2 text-left hover:bg-bg-tertiary ${upload.id === selectedUpload?.id ? 'bg-bg-tertiary' : ''}`} onClick={() => setSelectedId(upload.id)} type="button">
                       <span className="flex w-full items-center justify-between gap-2">
                         <span className="truncate text-xs font-medium text-text-primary">{upload.filename}</span>
-                        <span className="shrink-0 rounded border border-border-default px-1.5 py-0.5 font-mono text-[9px] uppercase text-text-tertiary">{upload.file_type.replaceAll('_', ' ')}</span>
+                        <span className="shrink-0 rounded border border-border-default px-1.5 py-0.5 font-mono text-xs uppercase text-text-tertiary">{upload.file_type.replaceAll('_', ' ')}</span>
                       </span>
-                      <span className="flex items-center justify-between text-[10px] text-text-tertiary">
+                      <span className="flex items-center justify-between text-xs text-text-tertiary">
                         <span>{upload.total_findings ?? 0} findings · {upload.parse_status}</span>
                         <span className="font-mono">{formatRelativeTime(upload.created_at)}</span>
                       </span>
-                      {upload.parse_error && <span className="truncate text-[10px] text-severity-critical">{upload.parse_error}</span>}
+                      {upload.parse_error && <span className="truncate text-xs text-severity-critical">{upload.parse_error}</span>}
                     </button>
                   </li>
                 ))}

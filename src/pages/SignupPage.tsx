@@ -52,16 +52,21 @@ export function SignupPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-bg-primary px-4 py-10 text-text-primary">
+    <main className="flex min-h-dvh items-center justify-center bg-bg-primary px-4 py-10 text-text-primary">
       <section
-        className="w-full max-w-sm rounded-lg border border-border-default bg-bg-secondary p-6 sm:p-8"
+        className="w-full max-w-[26rem] py-4 sm:rounded-lg sm:border sm:border-border-panel sm:bg-bg-surface sm:p-8"
         aria-labelledby="signup-title"
       >
-        <div className="mb-6 flex items-center gap-3">
+        <div className="mb-7 flex items-center gap-2.5 tracking-tight">
           <img src="/favicon.svg" alt="" className="size-7" />
           <span className="font-semibold">SentinelBoard</span>
         </div>
-        <h1 ref={confirmationRef} tabIndex={-1} id="signup-title" className="text-xl font-semibold">
+        <h1
+          ref={confirmationRef}
+          tabIndex={-1}
+          id="signup-title"
+          className="text-2xl font-semibold tracking-tight"
+        >
           {message ? 'Check your email' : 'Create account'}
         </h1>
         {!message && (
@@ -70,7 +75,7 @@ export function SignupPage() {
 
         {error && (
           <div
-            className="mt-4 border-l-4 border-severity-critical bg-bg-primary p-3 text-sm text-text-primary"
+            className="mt-4 rounded-md border border-severity-critical/50 bg-bg-secondary p-3 text-sm text-text-primary"
             role="alert"
           >
             {error}
@@ -78,7 +83,7 @@ export function SignupPage() {
         )}
         {message && (
           <div
-            className="mt-4 border-l-4 border-status-success bg-bg-primary p-3 text-sm text-text-primary"
+            className="mt-4 rounded-md border border-status-success/50 bg-bg-secondary p-3 text-sm text-text-primary"
             role="status"
           >
             <p>{message}</p>
@@ -97,6 +102,7 @@ export function SignupPage() {
             <div className="space-y-2">
               <Label htmlFor="signup-name">Display name</Label>
               <Input
+                className="h-11 bg-bg-input"
                 id="signup-name"
                 autoComplete="name"
                 onChange={(event) => setDisplayName(event.target.value)}
@@ -107,6 +113,7 @@ export function SignupPage() {
             <div className="space-y-2">
               <Label htmlFor="signup-email">Email</Label>
               <Input
+                className="h-11 bg-bg-input"
                 id="signup-email"
                 autoComplete="email"
                 onChange={(event) => setEmail(event.target.value)}
@@ -118,6 +125,7 @@ export function SignupPage() {
             <div className="space-y-2">
               <Label htmlFor="signup-password">Password</Label>
               <Input
+                className="h-11 bg-bg-input"
                 id="signup-password"
                 autoComplete="new-password"
                 onChange={(event) => setPassword(event.target.value)}
@@ -144,7 +152,10 @@ export function SignupPage() {
           </p>
         )}
         <div className="mt-5 border-t border-border-default pt-4 text-center text-sm">
-          <Link to="/demo" className="inline-flex min-h-9 items-center text-accent-primary hover:underline">
+          <Link
+            to="/demo"
+            className="inline-flex min-h-9 items-center text-accent-primary hover:underline"
+          >
             Explore a case without signing in →
           </Link>
         </div>

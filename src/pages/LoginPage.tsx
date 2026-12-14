@@ -16,7 +16,10 @@ export function LoginPage() {
     setError('')
     setSubmitting(true)
     try {
-      const { error: authError } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
+      const { error: authError } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      })
       if (authError) {
         setError(
           authError.code === 'email_not_confirmed'
@@ -36,23 +39,23 @@ export function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-bg-primary px-4 py-10 text-text-primary">
+    <main className="flex min-h-dvh items-center justify-center bg-bg-primary px-4 py-10 text-text-primary">
       <section
-        className="w-full max-w-sm rounded-lg border border-border-default bg-bg-secondary p-6 sm:p-8"
+        className="w-full max-w-[26rem] py-4 sm:rounded-lg sm:border sm:border-border-panel sm:bg-bg-surface sm:p-8"
         aria-labelledby="login-title"
       >
-        <div className="mb-6 flex items-center gap-3">
+        <div className="mb-7 flex items-center gap-2.5 tracking-tight">
           <img src="/favicon.svg" alt="" className="size-7" />
           <span className="font-semibold">SentinelBoard</span>
         </div>
-        <h1 id="login-title" className="text-xl font-semibold">
+        <h1 id="login-title" className="text-2xl font-semibold tracking-tight">
           Sign in
         </h1>
         <p className="mt-1 text-sm text-text-secondary">Continue to your investigation workspace.</p>
 
         {error && (
           <div
-            className="mt-4 border-l-4 border-severity-critical bg-bg-primary p-3 text-sm text-text-primary"
+            className="mt-4 rounded-md border border-severity-critical/50 bg-bg-secondary p-3 text-sm text-text-primary"
             role="alert"
           >
             {error}
@@ -63,6 +66,7 @@ export function LoginPage() {
           <div className="space-y-2">
             <Label htmlFor="login-email">Email</Label>
             <Input
+              className="h-11 bg-bg-input"
               id="login-email"
               autoComplete="email"
               autoFocus
@@ -75,6 +79,7 @@ export function LoginPage() {
           <div className="space-y-2">
             <Label htmlFor="login-password">Password</Label>
             <Input
+              className="h-11 bg-bg-input"
               id="login-password"
               autoComplete="current-password"
               onChange={(event) => setPassword(event.target.value)}
@@ -90,12 +95,18 @@ export function LoginPage() {
 
         <p className="mt-5 text-center text-sm text-text-secondary">
           No account yet?{' '}
-          <Link className="inline-flex min-h-6 items-center text-accent-primary hover:underline" to="/signup">
+          <Link
+            className="inline-flex min-h-6 items-center text-accent-primary hover:underline"
+            to="/signup"
+          >
             Create one
           </Link>
         </p>
         <div className="mt-5 border-t border-border-default pt-4 text-center text-sm">
-          <Link to="/demo" className="inline-flex min-h-9 items-center text-accent-primary hover:underline">
+          <Link
+            to="/demo"
+            className="inline-flex min-h-9 items-center text-accent-primary hover:underline"
+          >
             Explore a case without signing in →
           </Link>
         </div>

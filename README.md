@@ -16,6 +16,8 @@ SentinelBoard is a browser-based tool for practicing security alert triage. Foll
 | [Month-end export](https://sentinelboard-six.vercel.app/demo/month-end) | Does the approval cover the operator, host, script and time window? | [month-end.json](src/data/cases/month-end.json) |
 | [Helpdesk session](https://sentinelboard-six.vercel.app/demo/support) | Does an unassigned ticket identify the person using a shared account? | [support.json](src/data/cases/support.json) |
 
+In the invoice case, switch the timeline to **Elapsed**. PowerShell starts nine seconds after Word. Follow **Network event** in the details panel to see what the same process did eight seconds later. The link requires the same host and process GUID. A matching PID alone would be ambiguous.
+
 Select **Your decision** to record your reasoning and export a Markdown report. Each case has its own draft. Export before leaving or reloading the casebook.
 
 ## Reproduce the first alert

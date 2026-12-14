@@ -101,3 +101,28 @@ test('keeps process selection, raw records and the decision reachable on small s
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   }
 })
+
+test('compares event timing and follows the process across two records', async ({ page }) => {
+  await page.goto('/demo/invoice')
+  const timeline = page.getByRole('region', { name: 'Event timeline' })
+  const details = page.getByRole('region', { name: 'Event details' })
+  await timeline.getByRole('button', { name: 'Elapsed' }).click()
+  await expect(timeline.getByRole('button', { name: /powershell.exe started/ })).toContainText('+9s')
+  await details.getByRole('button', { name: /Network event/ }).click()
+  await expect(details).toContainText('192.0.2.44')
+  await expect(timeline.getByRole('button', { name: /Outbound connection/ })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  )
+  await details.getByRole('button', { name: /Process start/ }).click()
+  await expect(details).toContainText('T1059.001')
+  await timeline.getByRole('button', { name: 'UTC' }).click()
+  await expect(timeline.getByRole('button', { name: /powershell.exe started/ })).toContainText(
+    '09:14:11',
+  )
+  await page.getByRole('link', { name: /Open in lab/ }).click()
+  await expect(page.getByRole('link', { name: /T1059.001/ })).toHaveAttribute(
+    'href',
+    'https://attack.mitre.org/techniques/T1059/001/',
+  )
+})

@@ -50,7 +50,7 @@ function Assessment({
     <section id="decision" className="case-assessment" aria-label="Triage decision">
       <div>
         <h2>Your decision</h2>
-        <p>{file.question}</p>
+
         <fieldset>
           <legend className="sr-only">Disposition</legend>
           {['Escalate', 'Investigate further', 'Close as expected'].map((action) => (
@@ -65,7 +65,7 @@ function Assessment({
             </label>
           ))}
         </fieldset>
-        <label className="sr-only" htmlFor="rationale">
+        <label className="mb-2 block text-sm font-medium" htmlFor="rationale">
           Evidence and next steps
         </label>
         <textarea
@@ -132,9 +132,9 @@ function CaseReader({ file, lab }: { file: CaseFile; lab: boolean }) {
   return (
     <div className="case-wrap">
       <nav className="case-switch" aria-label="Practice cases">
-        {cases.map((item, index) => (
+        {cases.map((item) => (
           <Link key={item.id} to={'/demo/' + item.id} aria-current={file === item ? 'page' : undefined}>
-            <span>0{index + 1}</span> {item.label}
+            {item.label}
           </Link>
         ))}
         <a className="jump-decision" href="#decision">
@@ -144,6 +144,7 @@ function CaseReader({ file, lab }: { file: CaseFile; lab: boolean }) {
       <header className="case-heading">
         <div>
           <h1>{file.title}</h1>
+          <p className="case-question">{file.question}</p>
           <div className="case-meta">
             <span>
               <Monitor /> {first.hostname}

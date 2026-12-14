@@ -1,32 +1,58 @@
-import type { CSSProperties, ReactNode } from 'react'
+import { useEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { ArrowLeft } from 'lucide-react'
 
 interface SplitPaneProps {
-  leftWidth?: number | string
+  leftWidth?: number
   leftContent: ReactNode
   rightContent?: ReactNode
   rightEmptyState?: ReactNode
+  listLabel: string
+  onBack: () => void
+  showDetails?: boolean
 }
 
+/** Keep the list mounted so a return from a record preserves scroll and filters. */
 export function SplitPane({
   leftWidth = 350,
   leftContent,
   rightContent,
   rightEmptyState,
+  listLabel,
+  onBack,
+  showDetails = Boolean(rightContent),
 }: SplitPaneProps) {
-  const width = typeof leftWidth === 'number' ? `${leftWidth}px` : leftWidth
-  const style: CSSProperties = { gridTemplateColumns: `${width} minmax(0, 1fr)` }
+  const back = useRef<HTMLButtonElement>(null)
+  const list = useRef<HTMLElement>(null)
+  const detailOpen = Boolean(showDetails && rightContent)
+  const style = { '--list-width': leftWidth + 'px' } as CSSProperties
+
+  useEffect(() => {
+    if (detailOpen && back.current?.offsetWidth) back.current.focus({ preventScroll: true })
+  }, [detailOpen])
 
   return (
-    <div className="grid min-h-0 flex-1 overflow-hidden border-t border-border-panel" style={style}>
-      <aside className="min-h-0 overflow-y-auto border-r border-border-panel" aria-label="List panel">
+    <div className="workspace-split" style={style} data-detail={detailOpen}>
+      <aside
+        ref={list}
+        tabIndex={-1}
+        className="min-w-0 overflow-y-auto bg-bg-surface"
+        aria-label="List panel"
+      >
         {leftContent}
       </aside>
-      <section className="min-h-0 overflow-y-auto" aria-label="Detail panel">
-        {rightContent ?? rightEmptyState ?? (
-          <div className="flex h-full min-h-64 items-center justify-center p-6 text-center text-sm text-text-tertiary">
-            Select an item to view details
-          </div>
-        )}
+      <section className="min-w-0 overflow-y-auto" aria-label="Detail panel">
+        <button
+          type="button"
+          ref={back}
+          className="split-back"
+          onClick={() => {
+            onBack()
+            requestAnimationFrame(() => list.current?.focus({ preventScroll: true }))
+          }}
+        >
+          <ArrowLeft aria-hidden size={17} /> {listLabel}
+        </button>
+        {rightContent ?? rightEmptyState}
       </section>
     </div>
   )

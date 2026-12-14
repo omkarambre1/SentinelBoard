@@ -6,6 +6,7 @@ import { CommandBar } from '@/components/CommandBar'
 import { CreateIncidentDialog } from '@/components/incidents/CreateIncidentDialog'
 import { IncidentDetailPage } from '@/pages/IncidentDetailPage'
 import { SplitPane } from '@/components/SplitPane'
+import { SeverityBadge } from '@/components/ioc/SeverityBadge'
 import { Badge } from '@/components/ui/badge'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useAuth } from '@/contexts/AuthContext'
@@ -79,13 +80,21 @@ export function IncidentsPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div className="workspace-panes list-search flex min-h-0 flex-1 flex-col overflow-hidden">
       <CommandBar ariaLabel="Search incidents" onSubmit={setKeyword} onValueChange={setKeyword} placeholder="Search incidents..." />
-      <nav aria-label="Filter incidents by status" className="flex shrink-0 gap-1 overflow-x-auto border-b border-border-panel bg-bg-surface px-3 py-2">
-        {statusFilters.map((status) => <button aria-pressed={statusFilter === status} className={`rounded px-2.5 py-1 text-xs capitalize ${statusFilter === status ? 'bg-bg-tertiary text-text-primary' : 'text-text-secondary hover:bg-bg-tertiary'}`} key={status} onClick={() => setStatusFilter(status)} type="button">{status}</button>)}
+      <nav aria-label="Filter incidents by status" className="flex shrink-0 flex-wrap items-center gap-1 border-b border-border-panel bg-bg-surface px-3 py-2">
+        <label className="flex flex-1 items-center justify-between gap-3 text-sm text-text-secondary sm:hidden">
+          Status
+          <select className="h-10 flex-1 rounded-md border border-border-default bg-bg-input px-2 text-base capitalize text-text-primary" value={statusFilter} onChange={(event) => setStatusFilter(event.target.value as typeof statusFilter)}>
+            {statusFilters.map((status) => <option key={status} value={status}>{status}</option>)}
+          </select>
+        </label>
+        {statusFilters.map((status) => <button aria-pressed={statusFilter === status} className={`hidden sm:block min-h-9 rounded px-2.5 py-1 text-sm capitalize ${statusFilter === status ? 'bg-bg-tertiary text-text-primary' : 'text-text-secondary hover:bg-bg-tertiary'}`} key={status} onClick={() => setStatusFilter(status)} type="button">{status}</button>)}
       </nav>
       {notice && <p className="border-b border-border-panel border-l-4 border-severity-medium bg-bg-secondary px-3 py-2 text-xs" role="status">{notice}</p>}
       <SplitPane
+        listLabel="All incidents"
+        onBack={() => { const next = new URLSearchParams(searchParams); next.delete('incident'); setSearchParams(next, { replace: true }) }}
         leftWidth={350}
         leftContent={(
           <section aria-labelledby="incidents-heading">
@@ -99,12 +108,11 @@ export function IncidentsPage() {
               <div className="flex flex-col items-center gap-2 p-6 text-center"><ShieldAlert aria-hidden="true" className="size-5 text-text-tertiary" /><p className="text-sm text-text-secondary">{incidents.data?.length ? 'No incidents match these filters.' : 'No incidents yet.'}</p><p className="text-xs text-text-tertiary">Create an incident to track an investigation and attach related evidence.</p></div>
             ) : (
               <ul>{visibleIncidents.map((incident) => {
-                const severityClass: Record<string, string> = { critical: 'border-l-severity-critical', high: 'border-l-severity-high', medium: 'border-l-severity-medium', low: 'border-l-severity-low' }
                 const itemCounts = counts.data?.[incident.id] ?? { iocs: 0, events: 0 }
-                return <li className="border-b border-border-subtle" key={incident.id}><button aria-current={selectedIncident?.id === incident.id ? 'true' : undefined} className={`w-full border-l-2 px-3 py-3 text-left hover:bg-bg-tertiary ${severityClass[incident.severity] ?? 'border-l-border-default'} ${selectedIncident?.id === incident.id ? 'bg-bg-tertiary' : ''}`} onClick={() => selectIncident(incident)} type="button"><span className="flex items-start justify-between gap-2"><span className="line-clamp-2 text-xs font-medium text-text-primary">{incident.title}</span><Badge variant="outline" className={`shrink-0 capitalize ${incidentStatusBadgeClass[incident.status]}`}>{incident.status}</Badge></span><span className="mt-2 flex flex-wrap items-center justify-between gap-1 text-[10px] text-text-tertiary"><span className="capitalize">{incident.severity}</span><span className="font-mono">{formatRelativeTime(incident.created_at)}</span></span><span className="mt-1 flex gap-3 text-[10px] text-text-secondary"><span>{counts.isPending ? <Skeleton className="inline-block h-3 w-10 align-middle" /> : itemCounts.iocs} IOCs</span><span>{counts.isPending ? <Skeleton className="inline-block h-3 w-10 align-middle" /> : itemCounts.events} events</span></span></button></li>
+                return <li className="border-b border-border-subtle" key={incident.id}><button aria-current={selectedIncident?.id === incident.id ? 'true' : undefined} className={`w-full px-4 py-3 text-left hover:bg-bg-tertiary ${selectedIncident?.id === incident.id ? 'bg-[var(--selection)]' : ''}`} onClick={() => selectIncident(incident)} type="button"><span className="flex items-start justify-between gap-2"><span className="line-clamp-2 text-sm wrap-anywhere font-medium text-text-primary">{incident.title}</span><Badge variant="outline" className={`shrink-0 capitalize ${incidentStatusBadgeClass[incident.status]}`}>{incident.status}</Badge></span><span className="mt-2 flex flex-wrap items-center justify-between gap-1 text-xs text-text-tertiary"><SeverityBadge severity={incident.severity} /><span className="font-mono">{formatRelativeTime(incident.created_at)}</span></span><span className="mt-1 flex gap-3 text-xs text-text-secondary"><span>{counts.isPending ? <Skeleton className="inline-block h-3 w-10 align-middle" /> : itemCounts.iocs} IOCs</span><span>{counts.isPending ? <Skeleton className="inline-block h-3 w-10 align-middle" /> : itemCounts.events} events</span></span></button></li>
               })}</ul>
             )}
-            {counts.isError && <p className="m-3 flex items-center gap-1 text-[10px] text-severity-high"><AlertTriangle aria-hidden="true" className="size-3" /> Association counts unavailable.</p>}
+            {counts.isError && <p className="m-3 flex items-center gap-1 text-xs text-severity-high"><AlertTriangle aria-hidden="true" className="size-3" /> Association counts unavailable.</p>}
           </section>
         )}
         rightContent={selectedIncident ? <IncidentDetailPage incident={selectedIncident} key={selectedIncident.id} onUpdated={updateIncident} /> : undefined}

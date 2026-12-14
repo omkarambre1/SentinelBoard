@@ -94,7 +94,7 @@ export function AttackMapPage() {
       <div className="min-h-0 flex-1 overflow-y-auto">
         <header className="sticky top-0 z-[2] flex items-center justify-between border-b border-border-panel bg-bg-primary px-3 py-2">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-wide text-text-tertiary">Enterprise ATT&CK</p>
+            <p className="font-mono text-xs uppercase tracking-wide text-text-tertiary">Enterprise ATT&CK</p>
             <h1 className="text-sm font-semibold">Observed techniques</h1>
           </div>
           <Link className="text-xs text-accent-primary hover:underline" to="/events">Open event feed</Link>

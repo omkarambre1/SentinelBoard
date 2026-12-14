@@ -40,7 +40,7 @@ export function EventDetailPanel({ event }: { event: Event }) {
   return (
     <article className="space-y-4 p-3" aria-labelledby="event-detail-title">
       <header className="space-y-2 border-b border-border-panel pb-3">
-        {event.is_sample && <span className="inline-flex rounded border border-border-default px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-text-secondary">SAMPLE DATA · fictional telemetry</span>}
+        {event.is_sample && <span className="inline-flex rounded border border-border-default px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-text-secondary">SAMPLE DATA · fictional telemetry</span>}
         <div className="flex flex-wrap items-center gap-2">
           <SeverityBadge severity={event.severity} />
           <span className="rounded border border-border-default px-2 py-0.5 text-xs text-text-secondary">{event.source.replaceAll('_', ' ')}</span>
@@ -53,9 +53,9 @@ export function EventDetailPanel({ event }: { event: Event }) {
       {event.description && <p className="whitespace-pre-wrap text-sm leading-6 text-text-secondary">{event.description}</p>}
 
       <dl className="grid gap-3 sm:grid-cols-2">
-        {event.source_ip && <div><dt className="text-[10px] uppercase tracking-wide text-text-tertiary">Source IP</dt><dd className="mt-1 break-all font-mono text-xs">{event.source_ip}</dd></div>}
-        {event.dest_ip && <div><dt className="text-[10px] uppercase tracking-wide text-text-tertiary">Destination IP</dt><dd className="mt-1 break-all font-mono text-xs">{event.dest_ip}</dd></div>}
-        {event.hostname && <div><dt className="text-[10px] uppercase tracking-wide text-text-tertiary">Hostname</dt><dd className="mt-1 break-all font-mono text-xs">{event.hostname}</dd></div>}
+        {event.source_ip && <div><dt className="text-xs uppercase tracking-wide text-text-tertiary">Source IP</dt><dd className="mt-1 break-all font-mono text-xs">{event.source_ip}</dd></div>}
+        {event.dest_ip && <div><dt className="text-xs uppercase tracking-wide text-text-tertiary">Destination IP</dt><dd className="mt-1 break-all font-mono text-xs">{event.dest_ip}</dd></div>}
+        {event.hostname && <div><dt className="text-xs uppercase tracking-wide text-text-tertiary">Hostname</dt><dd className="mt-1 break-all font-mono text-xs">{event.hostname}</dd></div>}
       </dl>
 
       <section className="space-y-2 border-t border-border-panel pt-3" aria-labelledby="event-techniques-title">
@@ -73,7 +73,7 @@ export function EventDetailPanel({ event }: { event: Event }) {
           <ul className="flex flex-wrap gap-2">
             {taggedTechniques.map(({ link, technique }) => (
               <li key={link.id}>
-                <Link className="inline-flex items-center gap-1 rounded border border-border-default bg-bg-tertiary px-2 py-1 text-[10px] hover:border-border-focus" to={`/attack?technique=${encodeURIComponent(technique.id)}`}>
+                <Link className="inline-flex items-center gap-1 rounded border border-border-default bg-bg-tertiary px-2 py-1 text-xs hover:border-border-focus" to={`/attack?technique=${encodeURIComponent(technique.id)}`}>
                   <span className="font-mono text-accent-primary">{technique.id}</span>
                   <span className="text-text-secondary">{technique.name}</span>
                 </Link>
@@ -88,7 +88,7 @@ export function EventDetailPanel({ event }: { event: Event }) {
           {rawExpanded ? <ChevronDown aria-hidden="true" className="size-4" /> : <ChevronRight aria-hidden="true" className="size-4" />}
           Raw event data
         </button>
-        {rawExpanded && <pre className="max-h-80 overflow-auto border-t border-border-subtle p-3 font-mono text-[10px] text-text-secondary">{JSON.stringify(event.raw_data, null, 2)}</pre>}
+        {rawExpanded && <pre className="max-h-80 overflow-auto border-t border-border-subtle p-3 font-mono text-xs text-text-secondary">{JSON.stringify(event.raw_data, null, 2)}</pre>}
       </section>
     </article>
   )

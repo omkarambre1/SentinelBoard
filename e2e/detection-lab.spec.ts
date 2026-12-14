@@ -156,9 +156,7 @@ test('analyzes real telemetry fields, filters graph entities, and preserves sour
   await expect(stat(page, 'Rule matches')).toHaveText('4')
   await expect(stat(page, 'Eligible telemetry')).toHaveText('4')
   await page.getByRole('button', { name: 'host test-host-b, 1 events', exact: true }).click()
-  await expect(
-    evidence(page).getByRole('button', { name: /Synthetic scheduled task/ }),
-  ).toBeVisible()
+  await expect(evidence(page).getByRole('button', { name: /Synthetic scheduled task/ })).toBeVisible()
   await expect(
     evidence(page).getByRole('button', {
       name: /Synthetic Word child process/,
@@ -169,9 +167,7 @@ test('analyzes real telemetry fields, filters graph entities, and preserves sour
   await expect(page.getByRole('button', { name: 'Export investigation' })).toBeDisabled()
   await expect(evidence(page)).toContainText('test-host-b')
   await page.getByRole('button', { name: 'Show full timeline' }).click()
-  await expect(
-    evidence(page).getByRole('button', { name: /Synthetic scheduled task/ }),
-  ).toBeVisible()
+  await expect(evidence(page).getByRole('button', { name: /Synthetic scheduled task/ })).toBeVisible()
   await page.getByRole('button', { name: 'Clear entity filter' }).click()
   await page.getByRole('button', { name: 'Matches only', exact: true }).click()
   await expect(evidence(page).getByRole('button', { name: /Synthetic/ })).toHaveCount(3)
@@ -194,9 +190,7 @@ test('replay and search export only the evidence currently visible', async ({ pa
   await page.getByRole('slider', { name: 'Replay position' }).fill('2')
   await expect(stat(page, 'Events replayed')).toHaveText('2')
   await expect(stat(page, 'Rule matches')).toHaveText('3')
-  await expect(
-    evidence(page).getByRole('button', { name: /Synthetic scheduled task/ }),
-  ).toHaveCount(0)
+  await expect(evidence(page).getByRole('button', { name: /Synthetic scheduled task/ })).toHaveCount(0)
   await page.getByRole('textbox', { name: 'Search evidence' }).fill('identity')
   await expect(evidence(page).getByRole('button', { name: /Synthetic/ })).toHaveCount(1)
   const downloadPromise = page.waitForEvent('download')
@@ -229,17 +223,12 @@ test('rule tuning changes matches and exports a derived, safely quoted Sigma dra
   await page.getByRole('tab', { name: 'Evidence', exact: true }).focus()
   await page.keyboard.press('ArrowRight')
   await expect(page.getByRole('tab', { name: 'Rule studio' })).toBeFocused()
-  await expect(page.getByRole('tab', { name: 'Rule studio' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  )
+  await expect(page.getByRole('tab', { name: 'Rule studio' })).toHaveAttribute('aria-selected', 'true')
   await page.getByLabel('Detection hypothesis').selectOption('1')
   const studio = page.getByRole('tabpanel')
   await expect(studio).toContainText('1 event matches this rule')
   await page.getByLabel('Condition 2 value').fill(" -EncodedCommand missing' *?")
-  await expect(page.getByLabel('Custom rule title')).toHaveValue(
-    'Custom Windows process detection 2',
-  )
+  await expect(page.getByLabel('Custom rule title')).toHaveValue('Custom Windows process detection 2')
   await expect(studio).toContainText('0 events match this rule')
   await expect(stat(page, 'Rule matches')).toHaveText('3')
   const downloadPromise = page.waitForEvent('download')
@@ -262,9 +251,7 @@ test('rule tuning changes matches and exports a derived, safely quoted Sigma dra
   await expect(stat(page, 'Rule matches')).toHaveText('4')
 })
 
-test('loads local JSONL without uploads and keeps evidence after a malformed file', async ({
-  page,
-}) => {
+test('loads local JSONL without uploads and keeps evidence after a malformed file', async ({ page }) => {
   const requests = await mockWorkspace(page, { rows: [] })
   await expect(page.getByText('No events in this snapshot')).toBeVisible()
   await page.getByLabel('Load local event file').setInputFiles({
@@ -314,25 +301,17 @@ test('shows actionable empty and failure states and accepts local analysis durin
   })
   await expect(stat(page, 'Events replayed')).toHaveText('1')
   await expect(page.getByRole('button', { name: 'Export investigation' })).toBeEnabled()
-  await expect(
-    page.getByText('Workspace events could not be loaded', { exact: false }),
-  ).toHaveCount(0)
+  await expect(page.getByText('Workspace events could not be loaded', { exact: false })).toHaveCount(0)
 })
 
-test('keeps entity filters and evidence usable with long values on narrow screens', async ({
-  page,
-}) => {
+test('keeps entity filters and evidence usable with long values on narrow screens', async ({ page }) => {
   const hostname = `${'long-investigation-host-'.repeat(6)}example.test`
   await page.setViewportSize({ width: 375, height: 812 })
   await mockWorkspace(page, {
     rows: [
-      event(
-        1,
-        'Synthetic long hostname observation',
-        'C:\\Windows\\whoami.exe',
-        'whoami.exe /all',
-        { hostname },
-      ),
+      event(1, 'Synthetic long hostname observation', 'C:\\Windows\\whoami.exe', 'whoami.exe /all', {
+        hostname,
+      }),
     ],
   })
   // Move off the rail's hover expansion before targeting the nearby jump link.
@@ -384,4 +363,23 @@ test('rule controls reflow with 200 percent text scaling', async ({ page }) => {
   ).toBeLessThanOrEqual(1)
   await page.getByRole('button', { name: 'Reset rule' }).click()
   await expect(page.getByRole('button', { name: 'Export Sigma draft' })).toBeEnabled()
+})
+
+test('keeps the current event in view when a replay spans multiple days', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 1080 })
+  const rows = Array.from({ length: 24 }, (_, index) => ({
+    ...events[0],
+    id: `event-${index}`,
+    title: `Observation ${index}`,
+    event_time: new Date(Date.UTC(2026, 0, 1, 12 + index)).toISOString(),
+  }))
+  await mockWorkspace(page, { rows })
+  const selected = evidence(page).getByRole('button', { pressed: true })
+  await expect(selected).toContainText('2026-01-02')
+  await expect(selected).toContainText('Observation 23')
+  await expect(selected).toBeInViewport()
+  await page.getByRole('slider', { name: 'Replay position' }).fill('10')
+  await expect(selected).toContainText('2026-01-01')
+  await expect(selected).toContainText('Observation 9')
+  await expect(selected).toBeInViewport()
 })

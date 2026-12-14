@@ -1,0 +1,75 @@
+.lab-view { container: lab / inline-size; }
+.lab-wrap { width: min(79rem, 92%); margin-inline: auto; }
+.lab-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .75rem clamp(1rem, 4cqw, 3rem);
+  border-block: 1px solid var(--border-panel);
+  padding-block: .875rem;
+  font-size: .875rem;
+  color: var(--text-secondary);
+}
+.lab-summary div { display: flex; align-items: baseline; gap: .55rem; }
+.lab-summary dd { font: 600 1rem var(--font-mono); }
+.lab-columns {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 1.55fr) minmax(22rem, 1fr);
+  gap: clamp(1.25rem, 3cqw, 2.5rem);
+}
+.lab-inspector {
+  min-width: 0;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-panel);
+  border-radius: var(--radius);
+}
+.lab-inspector [role="tab"]:hover { color: var(--text-primary); }
+.lab-inspector [role="tab"][aria-selected="true"] { font-weight: 600; }
+.lab-inspector [role="tabpanel"] { scroll-margin-block: 3.5rem; }
+.lab-inspector code {
+  padding: .125rem .25rem;
+  font-size: .8125rem;
+  background-color: var(--bg-tertiary);
+  border-radius: .2rem;
+}
+.lab-jumps { display: none; }
+.lab-view :where(button[aria-pressed], [role="tab"]):focus-visible { outline-offset: -2px; }
+.replay-track {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  padding-top: .5rem;
+}
+.replay-track input { display: block; cursor: pointer; }
+.replay-ticks {
+  position: absolute;
+  inset: .25rem .5rem auto;
+  pointer-events: none;
+}
+.replay-ticks span {
+  position: absolute;
+  bottom: -.75rem;
+  height: .375rem;
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--border-default);
+}
+.replay-ticks [data-played="true"] { background: var(--accent-primary); }
+.replay-ticks [data-match="true"] { z-index: 1; background: var(--severity-high); height: .75rem; }
+@container lab (width < 58rem) {
+  .lab-columns { grid-template-columns: minmax(0, 1fr); }
+  .lab-jumps { display: flex; }
+  .lab-view nav.lab-jumps { margin-block: .25rem .5rem; }
+}
+@container lab (width < 45rem) {
+  .lab-summary {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: .375rem 1rem;
+    padding-block: .625rem;
+    font-size: .75rem;
+  }
+  .lab-summary div { justify-content: space-between; }
+  .lab-summary dd { font-size: .875rem; }
+}

@@ -9,9 +9,9 @@ Use the lab to inspect evidence, test a detection hypothesis and export a draft 
 ## Investigate
 
 1. Start with the latest 500 workspace events, or choose **Load local file**. Local files are held in memory in the current tab and are not uploaded to Supabase.
-2. Select a host or IP in the evidence map. A line means both entities were recorded in the same event. It does not prove a network connection, attack path, identity, or causality.
-3. Use **Timeline replay** to step through events in timestamp order. Replay advances one event per step regardless of the original time interval.
-4. Search observations or enable **Matches only**. Select an event to see its raw fields and the exact conditions each rule matched.
+2. Use **Timeline replay** to step through events in timestamp order. Each tick represents a record. Tall amber ticks mark replayed events with at least one match. The spacing shows event order. To compare actual time gaps in a bundled case, choose **Elapsed** in its casebook timeline.
+3. Search observations or enable **Matches only**. Select an event to see its raw fields and matched conditions. Select a rule name to edit it in **Rule studio**.
+4. Select a host or IP in the evidence map below the events. A line means both entities appeared in the same record. It cannot establish causality.
 5. Choose **Export investigation**. The Markdown brief contains only events in the current filtered and replayed view, with identifiers, timestamps, provenance, and match reasons.
 
 Workspace analysis is an explicitly refreshed snapshot. Refresh to pick up new telemetry. The map displays up to six hosts and six IP addresses ranked by event count, while all loaded events remain searchable. Times are displayed in UTC.

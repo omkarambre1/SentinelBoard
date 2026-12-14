@@ -129,7 +129,7 @@ export function EventFeedPage() {
   }
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+    <div className="workspace-panes list-search flex min-h-0 flex-1 flex-col overflow-hidden">
       <CommandBar
         ariaLabel="Filter events by keyword"
         onSubmit={(value) => setKeyword(value)}
@@ -151,6 +151,8 @@ export function EventFeedPage() {
         toDate={toDate}
       />
       <SplitPane
+        listLabel="All events"
+        onBack={() => { const next = new URLSearchParams(searchParams); next.delete('event'); setSearchParams(next, { replace: true }) }}
         leftWidth={400}
         leftContent={(
           <EventList
@@ -159,7 +161,7 @@ export function EventFeedPage() {
             emptyMessage={(events.data?.length ?? 0) > 0 ? 'No events match these filters.' : 'No security events yet.'}
             headerAction={(
               <>
-                <span className="inline-flex items-center gap-1 text-[10px] text-text-secondary" aria-live="polite">
+                <span className="inline-flex items-center gap-1 text-xs text-text-secondary" aria-live="polite">
                   <span aria-hidden="true" className={`size-1.5 rounded-full ${realtime === 'live' ? 'bg-status-success' : realtime === 'connecting' ? 'bg-status-pending' : 'bg-severity-critical'}`} />
                   {realtime === 'live' ? 'Live' : realtime === 'connecting' ? 'Connecting' : 'Disconnected'}
                 </span>
