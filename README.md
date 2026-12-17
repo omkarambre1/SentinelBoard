@@ -1,6 +1,6 @@
 # SentinelBoard
 
-[**Investigate an alert**](https://sentinelboard-six.vercel.app/demo) · [Open Detection Lab](https://sentinelboard-six.vercel.app/demo/invoice/lab) · [Workspace setup](docs/workspace.md)
+[**Investigate an alert**](https://sentinelboard-six.vercel.app/demo) · [Open Detection Lab](https://sentinelboard-six.vercel.app/demo/invoice/lab) · [Open workspace](https://sentinelboard-six.vercel.app/) · [Workspace setup](docs/workspace.md)
 
 Microsoft Word opened a document, started PowerShell and triggered a high-priority rule. Would you escalate? A second workstation triggered the **same rule** during a scheduled finance export.
 
@@ -40,7 +40,7 @@ npm ci
 npm run dev
 ```
 
-Open the URL Vite prints. The casebook and local lab need no environment file, database or provider keys.
+Open the URL Vite prints. Without Supabase configuration, the home page opens the public casebook. With Supabase configured, it opens sign-in or your dashboard. The casebook and local lab are always available at `/demo` without an account.
 
 ## How the evidence moves
 

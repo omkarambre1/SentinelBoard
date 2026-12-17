@@ -112,6 +112,21 @@ async function mockSupabase(page: Page, options: { seedSession?: boolean; events
   })
 }
 
+test('opens sign-in at the home address and lets guests choose the demo', async ({ page }) => {
+  await mockSupabase(page)
+  await page.goto('/')
+  await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByRole('heading', { name: 'Sign in', exact: true })).toBeVisible()
+
+  await page.getByRole('link', { name: /Explore a case without signing in/ }).click()
+  await expect(page).toHaveURL(/\/demo$/)
+  await expect(page.getByRole('heading', { name: 'Word launched PowerShell' })).toBeVisible()
+
+  await page.getByRole('link', { name: 'Workspace' }).click()
+  await expect(page).toHaveURL(/\/login$/)
+  await expect(page.getByLabel('Email')).toBeVisible()
+})
+
 test('signs in and restores the authenticated session after reload', async ({ page }) => {
   let passwordGrant = false
   await mockSupabase(page, { onTable: async () => false })

@@ -83,7 +83,7 @@ function RouteLoading() {
 function Home() {
   const { loading, user } = useAuth()
   if (loading) return <RouteLoading />
-  return <Navigate to={user ? '/dashboard' : '/demo'} replace />
+  return <Navigate to={user ? '/dashboard' : '/login'} replace />
 }
 
 function AppRoutes() {

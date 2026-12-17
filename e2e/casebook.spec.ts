@@ -13,7 +13,7 @@ test('opens a public case, follows linked evidence and keeps triage notes separa
   page.on('request', (request) => {
     if (new URL(request.url()).hostname.endsWith('supabase.co')) external.push(request.method())
   })
-  await page.goto('/')
+  await page.goto('/demo')
   await expect(page).toHaveURL(/\/demo$/)
   const inspector = page.getByRole('region', { name: 'Event details' })
   await expect(inspector).toContainText('T1059.001')
